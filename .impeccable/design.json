@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "world": "Loka Sehat Nusantara",
+  "seedReference": "seed:5a256cf0a7cf20b8",
+  "colors": {
+    "shell": "#0B3B32",
+    "shellElevated": "#144F44",
+    "shellBorder": "#1E6356",
+    "shellInk": "#F5F2EB",
+    "shellMuted": "#B6CEC8",
+    "gold": "#F5B73B",
+    "primary": "#0D5C4B",
+    "primaryTint": "#E4EFEA",
+    "primaryInk": "#0B3B32",
+    "canvas": "#F4F0E8",
+    "sheet": "#FFFDF9",
+    "sand": "#EAE4D7",
+    "rule": "#DDD6C8",
+    "ruleStrong": "#B8AFA0",
+    "ink": "#14231F",
+    "inkMuted": "#3F524C",
+    "successBg": "#E6F7EE",
+    "successBorder": "#047857",
+    "successInk": "#064E3B",
+    "errorBg": "#FEF2F2",
+    "errorBorder": "#B91C1C",
+    "errorInk": "#7F1D1D",
+    "emergencyHead": "#991B1B",
+    "warnBg": "#FEF5E7",
+    "warnBorder": "#C27803",
+    "warnInk": "#78350F"
+  },
+  "typography": {
+    "display": "Noto Sans Display, Plus Jakarta Sans, sans-serif",
+    "body": "Noto Sans, system-ui, sans-serif",
+    "mono": "DejaVu Sans Mono, ui-monospace, monospace",
+    "scalePx": [14, 16, 20, 24]
+  },
+  "layout": {
+    "spacingUnitPx": 8,
+    "radiusPx": 8,
+    "minTouchTargetPx": 48,
+    "primaryCtaPerScreen": 1,
+    "minContrastRatio": 4.5
+  }
+}

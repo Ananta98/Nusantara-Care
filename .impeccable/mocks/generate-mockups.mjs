@@ -323,12 +323,13 @@ const BASE_CSS = `
     align-items: center;
     gap: 12px;
     min-height: 48px;
-    padding: 0 16px;
+    padding: 0 12px;
     border-radius: var(--radius);
     font-size: 16px;
     font-weight: 500;
     color: var(--shell-muted);
     position: relative;
+    white-space: nowrap;
   }
   .nav-item.active {
     background: var(--shell-elevated);

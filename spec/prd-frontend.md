@@ -212,11 +212,12 @@ frontend/
 
 ## 8. Aturan UI Design, Aksesibilitas & Usabilitas (Wajib)
 - **Responsif:** Mendukung penuh tampilan HP/smartphone (`360px`–`430px`, bottom tab navigation 3 menu: `Dashboard`, `Riwayat`, `Profil`) hingga desktop (`1024px`–`1440px`, sidebar kiri) tanpa horizontal scroll.
-- **Palet Warna (Civic Health Clarity — Kontras ≥ 4.5:1 WCAG AA):**
-  - Primer: Deep Emerald-Teal `#0F5C4D` (teks putih `#FFFFFF` = rasio `7.9:1`), tint `#E6F3F0` dengan teks `#0C4A3E` (`8.8:1`).
-  - Latar & Permukaan: Alabaster `#F7FAF9`, kartu putih `#FFFFFF` dengan border `#CFE0DB`.
-  - Teks Utama & Sekunder: `#102420` (`15.8:1`) & `#354F4A` (`8.7:1`).
-  - Status: Sukses (`#ECFDF5` / `#047857` / `#064E3B`), Error & Darurat (`#FEF2F2` / `#B91C1C` / `#7F1D1D`), Peringatan/Disclaimer (`#FFFBEB` / `#D97706` / `#78350F`).
+- **Palet Warna (Loka Sehat Nusantara — Kontras ≥ 4.5:1 WCAG AA, lihat `DESIGN.md`):**
+  - Navigation Shell: Deep Botanical Pine `#0B3B32` (teks `#F5F2EB` = `11.8:1`, aksen aktif `#144F44` + dot `#F5B73B`).
+  - Primer CTA: Rich Jade-Pine `#0D5C4B` (teks putih `#FFFFFF` = rasio `8.1:1`), tint `#E4EFEA` dengan teks `#0B3B32` (`10.4:1`).
+  - Permukaan Tonal: Kanvas Warm Limestone `#F4F0E8`, lembaran baca Warm Ivory `#FFFDF9`, panel indeks Warm Sandstone `#EAE4D7`, hairline `#DDD6C8`.
+  - Teks Utama & Sekunder: `#14231F` (`15.4:1`) & `#3F524C` (`7.9:1`).
+  - Status: Sukses (`#E6F7EE` / `#047857` / `#064E3B`), Error & Darurat (`#FEF2F2` / `#B91C1C` / `#7F1D1D`, header darurat `#991B1B`), Peringatan/Disclaimer (`#FEF5E7` / `#C27803` / `#78350F`).
 - **Skala Tipografi Ketat:** Hanya menggunakan ukuran font **`14px / 16px / 20px / 24px`** (teks isi minimal `16px`).
 - **Spacing & Border Radius:** Seluruh margin, padding, dan gap menggunakan **kelipatan `8px`** (`8, 16, 24, 32, ...`); seluruh komponen memakai **`border-radius: 8px`**.
 - **Tombol Utama & Target Sentuh:** Maksimal **satu tombol utama solid** per layar; seluruh tombol, input, tab, dan kontrol interaktif minimal **`48×48px`**.
