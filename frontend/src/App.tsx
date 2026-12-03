@@ -5,6 +5,7 @@ import { ProtectedRoute } from './components/layout/ProtectedRoute';
 import { ToastContainer } from './components/ui/ToastContainer';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
+import { DashboardPage } from './pages/DashboardPage';
 import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
@@ -26,15 +27,7 @@ export function App(): ReactNode {
             </Route>
 
             <Route element={<ProtectedRoute />}>
-              <Route
-                path="/dashboard"
-                element={
-                  <RoutePlaceholderPage
-                    title="Dashboard Nusantara Care"
-                    description="Ringkasan aktivitas dan topik kesehatan populer."
-                  />
-                }
-              />
+              <Route path="/dashboard" element={<DashboardPage />} />
               <Route
                 path="/history"
                 element={
