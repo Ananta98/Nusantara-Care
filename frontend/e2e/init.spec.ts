@@ -75,6 +75,22 @@ test.describe('Frontend Initialization Smoke Tests', () => {
       });
     });
 
+    await page.route('**/api/dashboard/summary', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          success: true,
+          message: 'Berhasil',
+          data: {
+            total_sessions: 0,
+            recent_sessions: [],
+            popular_topics: [],
+          },
+        }),
+      });
+    });
+
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'Mulai Konsultasi' }).click();
     await expect(page).toHaveURL(/\/dashboard$/);

@@ -126,6 +126,22 @@ test.describe('Login Page E2E', () => {
       });
     });
 
+    await page.route('**/api/dashboard/summary', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          success: true,
+          message: 'Berhasil',
+          data: {
+            total_sessions: 0,
+            recent_sessions: [],
+            popular_topics: [],
+          },
+        }),
+      });
+    });
+
     await page.goto('/login', { waitUntil: 'domcontentloaded' });
 
     await page.getByLabel('Email').fill('budi.santoso@email.id');
@@ -134,9 +150,7 @@ test.describe('Login Page E2E', () => {
 
     await expect(page).toHaveURL(/\/dashboard$/);
     await expect(page.getByText('Login berhasil! Selamat datang kembali.')).toBeVisible();
-    await expect(
-      page.getByRole('heading', { name: 'Dashboard Nusantara Care' }),
-    ).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Halo, Budi Santoso' })).toBeVisible();
   });
 
   test('redirects already authenticated users from /login to /dashboard', async ({ page }) => {

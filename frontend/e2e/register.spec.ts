@@ -130,6 +130,22 @@ test.describe('Register Page E2E', () => {
       });
     });
 
+    await page.route('**/api/dashboard/summary', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          success: true,
+          message: 'Berhasil',
+          data: {
+            total_sessions: 0,
+            recent_sessions: [],
+            popular_topics: [],
+          },
+        }),
+      });
+    });
+
     await page.goto('/register', { waitUntil: 'domcontentloaded' });
 
     await page.getByLabel('Nama Lengkap').fill('Siti Rahmawati');
@@ -139,9 +155,7 @@ test.describe('Register Page E2E', () => {
 
     await expect(page).toHaveURL(/\/dashboard$/);
     await expect(page.getByText('Registrasi berhasil!')).toBeVisible();
-    await expect(
-      page.getByRole('heading', { name: 'Dashboard Nusantara Care' }),
-    ).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Halo, Siti Rahmawati' })).toBeVisible();
   });
 
   test('redirects already authenticated users from /register to /dashboard', async ({ page }) => {
