@@ -1,6 +1,8 @@
-import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Loader2 } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { fetchCurrentUser } from '../services/auth.api';
 
 interface HighlightItem {
   readonly indexLabel: string;
@@ -27,8 +29,27 @@ const LANDING_HIGHLIGHTS: readonly HighlightItem[] = [
 ];
 
 export function LandingPage(): ReactNode {
-  const { authState } = useAuth();
-  const primaryDestination = authState.kind === 'authenticated' ? '/dashboard' : '/register';
+  const navigate = useNavigate();
+  const { setAuthenticatedUser, clearAuthenticatedUser } = useAuth();
+  const [isCheckingSession, setIsCheckingSession] = useState<boolean>(false);
+
+  const handleStartConsultation = async (): Promise<void> => {
+    if (isCheckingSession) {
+      return;
+    }
+
+    setIsCheckingSession(true);
+    try {
+      const authenticatedUser = await fetchCurrentUser();
+      setAuthenticatedUser(authenticatedUser);
+      await navigate('/dashboard');
+    } catch {
+      clearAuthenticatedUser();
+      await navigate('/login');
+    } finally {
+      setIsCheckingSession(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-canvas text-ink">
@@ -66,12 +87,17 @@ export function LandingPage(): ReactNode {
               bahasa Indonesia yang mudah dipahami serta pengingat keselamatan medis yang jelas.
             </p>
             <div className="flex flex-wrap items-center gap-4">
-              <Link
-                to={primaryDestination}
-                className="inline-flex min-h-12 items-center justify-center rounded-nc bg-primary px-6 text-body font-semibold text-white transition-colors hover:bg-primary-hover"
+              <button
+                type="button"
+                disabled={isCheckingSession}
+                onClick={() => {
+                  void handleStartConsultation();
+                }}
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-nc bg-primary px-6 text-body font-semibold text-white transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60"
               >
-                Mulai Konsultasi
-              </Link>
+                {isCheckingSession && <Loader2 aria-hidden="true" className="h-5 w-5 animate-spin" />}
+                <span>{isCheckingSession ? 'Memeriksa sesi...' : 'Mulai Konsultasi'}</span>
+              </button>
             </div>
 
             <ol className="m-0 flex list-none flex-col divide-y divide-rule border-t border-b border-rule p-0">
