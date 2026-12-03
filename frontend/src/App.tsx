@@ -8,6 +8,7 @@ import { ToastProvider } from './context/ToastContext';
 import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { RegisterPage } from './pages/RegisterPage';
 import { RoutePlaceholderPage } from './pages/RoutePlaceholderPage';
 
 export function App(): ReactNode {
@@ -21,15 +22,7 @@ export function App(): ReactNode {
 
             <Route element={<GuestRoute />}>
               <Route path="/login" element={<LoginPage />} />
-              <Route
-                path="/register"
-                element={
-                  <RoutePlaceholderPage
-                    title="Daftar Akun Nusantara Care"
-                    description="Halaman registrasi akun siap dikembangkan pada tahap berikutnya."
-                  />
-                }
-              />
+              <Route path="/register" element={<RegisterPage />} />
             </Route>
 
             <Route element={<ProtectedRoute />}>
