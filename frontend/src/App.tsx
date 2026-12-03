@@ -6,6 +6,7 @@ import { ToastContainer } from './components/ui/ToastContainer';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
 import { LandingPage } from './pages/LandingPage';
+import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { RoutePlaceholderPage } from './pages/RoutePlaceholderPage';
 
@@ -19,15 +20,7 @@ export function App(): ReactNode {
             <Route path="/" element={<LandingPage />} />
 
             <Route element={<GuestRoute />}>
-              <Route
-                path="/login"
-                element={
-                  <RoutePlaceholderPage
-                    title="Masuk ke Nusantara Care"
-                    description="Halaman autentikasi login siap dikembangkan pada tahap berikutnya."
-                  />
-                }
-              />
+              <Route path="/login" element={<LoginPage />} />
               <Route
                 path="/register"
                 element={
