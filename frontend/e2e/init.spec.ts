@@ -29,7 +29,7 @@ test.describe('Frontend Initialization Smoke Tests', () => {
       }),
     ).toBeVisible();
 
-    const primaryCta = page.getByRole('link', { name: 'Mulai Konsultasi' });
+    const primaryCta = page.getByRole('button', { name: 'Mulai Konsultasi' });
     await expect(primaryCta).toBeVisible();
     const ctaBox = await primaryCta.boundingBox();
     expect(ctaBox).not.toBeNull();
@@ -44,6 +44,40 @@ test.describe('Frontend Initialization Smoke Tests', () => {
     );
     expect(hasHorizontalOverflow).toBe(false);
     expect(pageErrors).toEqual([]);
+  });
+
+  test('routes Mulai Konsultasi to /login when unauthenticated and to /dashboard when authenticated', async ({
+    page,
+  }) => {
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.getByRole('button', { name: 'Mulai Konsultasi' }).click();
+    await expect(page).toHaveURL(/\/login$/);
+
+    await page.unroute('**/api/auth/me');
+    await page.route('**/api/auth/me', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          success: true,
+          message: 'Berhasil',
+          data: {
+            user: {
+              id: '33333333-4444-4555-8666-777777777777',
+              full_name: 'Andi Wijaya',
+              email: 'andi@email.id',
+              role: 'user',
+              disclaimer_accepted_at: null,
+              created_at: '2026-12-03T10:30:00.000Z',
+            },
+          },
+        }),
+      });
+    });
+
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.getByRole('button', { name: 'Mulai Konsultasi' }).click();
+    await expect(page).toHaveURL(/\/dashboard$/);
   });
 
   test('renders NotFoundPage on unknown routes', async ({ page }) => {
