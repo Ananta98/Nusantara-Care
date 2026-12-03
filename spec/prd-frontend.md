@@ -167,7 +167,7 @@ frontend/
 - Referensi mockup: `design/03-dashboard-and-skeleton.png`.
 - Memuat ringkasan dari `GET /api/dashboard/summary` dengan **loading skeleton** selama proses fetch (tanpa *layout shift*).
 - Menampilkan sapaan pengguna, daftar **Obrolan Terakhir** (maksimal 2–4 sesi terbaru beserta tautan `"Lihat Semua Riwayat"`), dan grid **Topik & FAQ Populer** yang dapat diklik untuk langsung memulai chat.
-- Satu tombol utama berupa **Floating Action Button (FAB)** **`"+ Mulai Obrolan Baru"`** (`≥48px`, `border-radius: 8px`) yang mengambang di pojok kanan bawah layar (di atas bottom navigation bar pada tampilan mobile).
+- Satu tombol utama **`"+ Obrolan Baru"`** (`≥48px`, `border-radius: 8px`) di header kanan atas pada tampilan desktop (konsisten dengan History Chat) dan sebagai **Floating Action Button (FAB)** di pojok kanan bawah di atas bottom navigation bar pada tampilan mobile (dengan `padding-bottom` clearance agar tidak menutupi konten).
 
 ### 7.4 History Chat (`HistoryPage.tsx`)
 - Referensi mockup: `design/04-history-chat-and-empty-state.png`.
@@ -188,15 +188,15 @@ frontend/
    - Menampilkan judul sesi, indikator `"Riwayat dimuat ulang"` saat membuka sesi lama, dan banner pengingat permanen: *"Informasi dari Nusantara Care bersifat edukatif dan bukan pengganti konsultasi dokter."*
 2. **Sidebar Riwayat Sesi (`SessionSidebar.tsx`)**
    - Desktop: Sidebar tetap di sisi kiri. Mobile (`360px`–`767px`): Slide-over drawer / navigasi kembali ke daftar riwayat.
-   - Tombol `"+ Sesi Baru"` (sekunder) dan daftar sesi aktif.
+   - Tombol `"+ Obrolan Baru"` (sekunder di sidebar chat) dan daftar sesi aktif, sambil tetap mempertahankan tautan navigasi utama (`Dashboard`, `Riwayat Obrolan`, `Profil & Tentang`) pada lebar sidebar konsisten `248px`.
 3. **Area Percakapan (`MessageList.tsx`, `SourceCitationList.tsx`, `FeedbackButtons.tsx`, `EmergencyAlertCard.tsx`)**
    - **Saat membuka sesi lama:** Seluruh riwayat pesan dimuat ulang secara kronologis beserta rujukan sumber dan status umpan balik sebelumnya.
    - **Saat ada pesan:**
-     - Bubble pengguna (kanan, `#0F5C4D`, teks putih `16px`) dan bubble AI (kiri, `#FFFFFF`, border `#CFE0DB`, teks `#102420` `16px`).
+     - Bubble pengguna (kanan, Deep Botanical Pine `#0B3B32`, teks `#F5F2EB` `16px`) dan bubble AI (kiri, Warm Ivory `#FFFDF9`, teks `#14231F` `16px`) lengkap dengan penanda rujukan inline (`[1]`, `[2]`) dan timestamp pesan.
      - Rendering teks pesan AI wajib aman (tanpa `dangerouslySetInnerHTML`).
      - **Rujukan Sumber Dokumen (`SourceCitationList`):** Menampilkan chip referensi dokumen (mis. `[1] Kemenkes RI — Panduan Demam Dewasa`) di bawah jawaban AI.
      - **Tombol Umpan Balik (`FeedbackButtons`):** Tombol **👍 Membantu** dan **👎 Kurang Tepat** (`min-height: 48px`) terhubung ke `PATCH /api/chat/messages/:messageId/feedback`.
-     - **Kartu Peringatan Darurat (`EmergencyAlertCard`):** Jika `message.is_emergency === true`, render blok khusus `role="alert"` berlatar `#FEF2F2` dan border `#B91C1C` dengan nomor **118 / 119 / 112** dan instruksi segera ke **IGD terdekat**.
+     - **Kartu Peringatan Darurat (`EmergencyAlertCard`):** Jika `message.is_emergency === true`, render blok khusus `role="alert"` berlatar `#FEF2F2` dan border `#B91C1C` dengan tombol tap-to-call `≥48px` (`tel:119`, `tel:118`, `tel:112`), instruksi segera ke **IGD terdekat**, serta mengunci/menonaktifkan sementara input chat dengan opsi buka kembali bila pengguna sudah aman.
    - **Loading / Streaming:** Menampilkan `TypingIndicator` (`"Nusantara Care sedang mengetik jawaban..."`) selama menunggu atau menerima respons streaming AI.
 4. **Input Bar (`ChatInputBar.tsx`)**
    - Textarea `16px` dengan placeholder *"Tulis keluhan atau pertanyaan kesehatan Anda..."*, mendukung `Enter` untuk kirim dan `Shift + Enter` untuk baris baru.
