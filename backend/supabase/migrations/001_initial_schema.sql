@@ -2,6 +2,7 @@
 -- Referensi: spec/prd-backend.md (Bagian 4 & 8)
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
 
 -- 1. Tabel public.profiles
 CREATE TABLE IF NOT EXISTS public.profiles (
@@ -23,8 +24,15 @@ CREATE TABLE IF NOT EXISTS public.chat_sessions (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+-- Indexes public.chat_sessions (FK user_id, pengurutan terbaru, kepemilikan sesi, & pencarian judul)
 CREATE INDEX IF NOT EXISTS idx_chat_sessions_user_updated
   ON public.chat_sessions (user_id, updated_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_chat_sessions_id_user
+  ON public.chat_sessions (id, user_id);
+
+CREATE INDEX IF NOT EXISTS idx_chat_sessions_title_trgm
+  ON public.chat_sessions USING gin (title gin_trgm_ops);
 
 -- 3. Tabel public.chat_messages
 CREATE TABLE IF NOT EXISTS public.chat_messages (
@@ -39,8 +47,18 @@ CREATE TABLE IF NOT EXISTS public.chat_messages (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+-- Indexes public.chat_messages (FK session_id & user_id, riwayat terurut, RLS, & update feedback)
 CREATE INDEX IF NOT EXISTS idx_chat_messages_session_created
   ON public.chat_messages (session_id, created_at ASC);
+
+CREATE INDEX IF NOT EXISTS idx_chat_messages_user_id
+  ON public.chat_messages (user_id);
+
+CREATE INDEX IF NOT EXISTS idx_chat_messages_session_user_created
+  ON public.chat_messages (session_id, user_id, created_at ASC);
+
+CREATE INDEX IF NOT EXISTS idx_chat_messages_id_user_role
+  ON public.chat_messages (id, user_id, role);
 
 -- 4. Aktifkan Row Level Security (RLS) pada seluruh tabel
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
