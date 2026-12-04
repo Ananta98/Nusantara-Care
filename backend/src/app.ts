@@ -5,10 +5,12 @@ import helmet from 'helmet';
 import { errorHandler, notFoundHandler } from './middlewares/errorHandler.js';
 import { createApiRouter } from './routes/index.js';
 import type { AuthServiceDependencies } from './services/auth.service.js';
+import type { SessionServiceDependencies } from './services/session.service.js';
 
 export interface CreateAppOptions {
   readonly corsOrigin: string;
   readonly authDependencies?: AuthServiceDependencies;
+  readonly sessionDependencies?: SessionServiceDependencies;
 }
 
 export function createApp(options: CreateAppOptions): Express {
@@ -25,7 +27,13 @@ export function createApp(options: CreateAppOptions): Express {
   app.use(cookieParser());
   app.use(express.json({ limit: '100kb' }));
 
-  app.use('/api', createApiRouter({ authDependencies: options.authDependencies }));
+  app.use(
+    '/api',
+    createApiRouter({
+      authDependencies: options.authDependencies,
+      sessionDependencies: options.sessionDependencies,
+    }),
+  );
 
   app.use(notFoundHandler);
   app.use(errorHandler);

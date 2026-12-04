@@ -1,10 +1,14 @@
 import { Router, type Request, type Response } from 'express';
 import type { AuthServiceDependencies } from '../services/auth.service.js';
+import type { SessionServiceDependencies } from '../services/session.service.js';
 import { buildSuccessResponse } from '../types/api.types.js';
 import { createAuthRouter } from './auth.routes.js';
+import { createDashboardRouter } from './dashboard.routes.js';
+import { createSessionRouter } from './session.routes.js';
 
 export interface CreateApiRouterOptions {
   readonly authDependencies?: AuthServiceDependencies;
+  readonly sessionDependencies?: SessionServiceDependencies;
 }
 
 export function createApiRouter(options?: CreateApiRouterOptions): Router {
@@ -15,6 +19,20 @@ export function createApiRouter(options?: CreateApiRouterOptions): Router {
   });
 
   router.use('/auth', createAuthRouter(options?.authDependencies));
+  router.use(
+    '/dashboard',
+    createDashboardRouter({
+      authDependencies: options?.authDependencies,
+      sessionDependencies: options?.sessionDependencies,
+    }),
+  );
+  router.use(
+    '/sessions',
+    createSessionRouter({
+      authDependencies: options?.authDependencies,
+      sessionDependencies: options?.sessionDependencies,
+    }),
+  );
 
   return router;
 }
