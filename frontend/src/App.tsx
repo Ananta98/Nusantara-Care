@@ -5,12 +5,14 @@ import { ProtectedRoute } from './components/layout/ProtectedRoute';
 import { ToastContainer } from './components/ui/ToastContainer';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
+import { ChatPage } from './pages/ChatPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { HistoryPage } from './pages/HistoryPage';
 import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { ProfilePage } from './pages/ProfilePage';
 import { RegisterPage } from './pages/RegisterPage';
-import { RoutePlaceholderPage } from './pages/RoutePlaceholderPage';
 
 export function App(): ReactNode {
   return (
@@ -28,42 +30,10 @@ export function App(): ReactNode {
 
             <Route element={<ProtectedRoute />}>
               <Route path="/dashboard" element={<DashboardPage />} />
-              <Route
-                path="/history"
-                element={
-                  <RoutePlaceholderPage
-                    title="Riwayat Obrolan"
-                    description="Daftar percakapan kesehatan Anda."
-                  />
-                }
-              />
-              <Route
-                path="/chat"
-                element={
-                  <RoutePlaceholderPage
-                    title="Ruang Obrolan AI"
-                    description="Mulai percakapan kesehatan baru."
-                  />
-                }
-              />
-              <Route
-                path="/chat/:sessionId"
-                element={
-                  <RoutePlaceholderPage
-                    title="Ruang Obrolan AI"
-                    description="Memuat ulang riwayat percakapan."
-                  />
-                }
-              />
-              <Route
-                path="/profile"
-                element={
-                  <RoutePlaceholderPage
-                    title="Profil & Tentang Nusantara Care"
-                    description="Pengaturan akun dan informasi disclaimer medis."
-                  />
-                }
-              />
+              <Route path="/history" element={<HistoryPage />} />
+              <Route path="/chat" element={<ChatPage />} />
+              <Route path="/chat/:sessionId" element={<ChatPage />} />
+              <Route path="/profile" element={<ProfilePage />} />
             </Route>
 
             <Route path="*" element={<NotFoundPage />} />

@@ -62,11 +62,16 @@ function getUserInitials(fullName: string): string {
 }
 
 export interface AppShellProps {
+  readonly mobileTitle?: string;
   readonly mobileStatusText?: string;
   readonly children: ReactNode;
 }
 
-export function AppShell({ mobileStatusText, children }: AppShellProps): ReactNode {
+export function AppShell({
+  mobileTitle = 'Nusantara Care',
+  mobileStatusText,
+  children,
+}: AppShellProps): ReactNode {
   const { authState } = useAuth();
   const authenticatedUser = authState.kind === 'authenticated' ? authState.user : null;
 
@@ -159,7 +164,7 @@ export function AppShell({ mobileStatusText, children }: AppShellProps): ReactNo
             >
               <Plus className="h-5 w-5 stroke-[2.5]" />
             </span>
-            <span>Nusantara Care</span>
+            <span>{mobileTitle}</span>
           </Link>
 
           {mobileStatusText && (
