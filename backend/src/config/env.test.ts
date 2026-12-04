@@ -16,6 +16,16 @@ describe('parseEnv', () => {
     expect(parsedEnv.GEMINI_MODEL).toBe('gemini-2.5-flash');
   });
 
+  it('menerima SUPABASE_PUBLISHABLE_KEY sebagai alternatif SUPABASE_ANON_KEY', () => {
+    const parsedEnv = parseEnv({
+      SUPABASE_URL: 'https://example.supabase.co',
+      SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_example',
+      GEMINI_API_KEY: 'gemini-key-example',
+    });
+
+    expect(parsedEnv.SUPABASE_ANON_KEY).toBe('sb_publishable_example');
+  });
+
   it('melempar error ketika variabel wajib tidak diisi atau URL tidak valid', () => {
     expect(() =>
       parseEnv({

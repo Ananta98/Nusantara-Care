@@ -9,29 +9,39 @@ const RATE_LIMIT_PAYLOAD: ApiErrorResponse = {
   message: 'Coba lagi 15 menit lagi',
 };
 
-export const registerLimiter: RateLimitRequestHandler = rateLimit({
-  windowMs: FIFTEEN_MINUTES_MS,
-  limit: 10,
-  standardHeaders: 'draft-8',
-  legacyHeaders: false,
-  message: RATE_LIMIT_PAYLOAD,
-});
+export function createRegisterLimiter(): RateLimitRequestHandler {
+  return rateLimit({
+    windowMs: FIFTEEN_MINUTES_MS,
+    limit: 10,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    message: RATE_LIMIT_PAYLOAD,
+  });
+}
 
-export const loginLimiter: RateLimitRequestHandler = rateLimit({
-  windowMs: FIFTEEN_MINUTES_MS,
-  limit: 5,
-  standardHeaders: 'draft-8',
-  legacyHeaders: false,
-  message: RATE_LIMIT_PAYLOAD,
-});
+export function createLoginLimiter(): RateLimitRequestHandler {
+  return rateLimit({
+    windowMs: FIFTEEN_MINUTES_MS,
+    limit: 5,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    message: RATE_LIMIT_PAYLOAD,
+  });
+}
 
-export const chatLimiter: RateLimitRequestHandler = rateLimit({
-  windowMs: FIFTEEN_MINUTES_MS,
-  limit: 20,
-  standardHeaders: 'draft-8',
-  legacyHeaders: false,
-  keyGenerator: (request: Request): string => {
-    return request.user?.id ?? request.ip ?? 'anonymous';
-  },
-  message: RATE_LIMIT_PAYLOAD,
-});
+export function createChatLimiter(): RateLimitRequestHandler {
+  return rateLimit({
+    windowMs: FIFTEEN_MINUTES_MS,
+    limit: 20,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    keyGenerator: (request: Request): string => {
+      return request.user?.id ?? request.ip ?? 'anonymous';
+    },
+    message: RATE_LIMIT_PAYLOAD,
+  });
+}
+
+export const registerLimiter: RateLimitRequestHandler = createRegisterLimiter();
+export const loginLimiter: RateLimitRequestHandler = createLoginLimiter();
+export const chatLimiter: RateLimitRequestHandler = createChatLimiter();

@@ -3,10 +3,12 @@ import cors from 'cors';
 import express, { type Express } from 'express';
 import helmet from 'helmet';
 import { errorHandler, notFoundHandler } from './middlewares/errorHandler.js';
-import { apiRouter } from './routes/index.js';
+import { createApiRouter } from './routes/index.js';
+import type { AuthServiceDependencies } from './services/auth.service.js';
 
 export interface CreateAppOptions {
   readonly corsOrigin: string;
+  readonly authDependencies?: AuthServiceDependencies;
 }
 
 export function createApp(options: CreateAppOptions): Express {
@@ -23,7 +25,7 @@ export function createApp(options: CreateAppOptions): Express {
   app.use(cookieParser());
   app.use(express.json({ limit: '100kb' }));
 
-  app.use('/api', apiRouter);
+  app.use('/api', createApiRouter({ authDependencies: options.authDependencies }));
 
   app.use(notFoundHandler);
   app.use(errorHandler);
