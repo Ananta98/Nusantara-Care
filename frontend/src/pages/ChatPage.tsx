@@ -13,6 +13,7 @@ import { useToast } from '../hooks/useToast';
 import { ApiClientError } from '../services/apiClient';
 import { fetchChatSessions } from '../services/session.api';
 import type { ChatSessionSummary } from '../types/chat.types';
+import { hasAcceptedDisclaimerLocally } from '../utils/disclaimerStorage';
 
 function extractInitialPromptFromState(routeState: unknown): string | undefined {
   if (
@@ -36,9 +37,15 @@ export function ChatPage(): ReactNode {
   const [sidebarSessions, setSidebarSessions] = useState<readonly ChatSessionSummary[]>([]);
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState<boolean>(false);
   const [isInfoDisclaimerOpen, setIsInfoDisclaimerOpen] = useState<boolean>(false);
+  const [hasAcceptedThisVisit, setHasAcceptedThisVisit] = useState<boolean>(false);
 
-  const isDisclaimerMandatory =
-    authState.kind === 'authenticated' && authState.user.disclaimer_accepted_at === null;
+  const isDisclaimerAccepted =
+    hasAcceptedThisVisit ||
+    (authState.kind === 'authenticated' &&
+      (authState.user.disclaimer_accepted_at !== null ||
+        hasAcceptedDisclaimerLocally(authState.user.id)));
+
+  const isDisclaimerMandatory = authState.kind === 'authenticated' && !isDisclaimerAccepted;
 
   const initialPrompt = extractInitialPromptFromState(location.state);
 
@@ -247,6 +254,9 @@ export function ChatPage(): ReactNode {
       <DisclaimerModal
         isOpen={isDisclaimerMandatory || isInfoDisclaimerOpen}
         isMandatory={isDisclaimerMandatory}
+        onAccepted={() => {
+          setHasAcceptedThisVisit(true);
+        }}
         onClose={() => {
           setIsInfoDisclaimerOpen(false);
         }}

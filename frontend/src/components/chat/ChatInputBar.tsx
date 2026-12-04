@@ -1,5 +1,13 @@
 import { Send, ShieldCheck } from 'lucide-react';
-import { useState, type ChangeEvent, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import { sendChatMessageSchema } from '../../schemas/chat.schema';
 
 export interface ChatInputBarProps {
@@ -22,8 +30,19 @@ export function ChatInputBar({
   onUnlockEmergency,
 }: ChatInputBarProps): ReactNode {
   const [validationError, setValidationError] = useState<string | null>(null);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   const isDisabled = isSubmitting || isDisclaimerRequired;
+
+  useEffect(() => {
+    const textareaElement = textareaRef.current;
+    if (textareaElement === null) {
+      return;
+    }
+
+    textareaElement.style.height = 'auto';
+    textareaElement.style.height = `${textareaElement.scrollHeight}px`;
+  }, [draftMessage]);
 
   const submitCurrentDraft = async (): Promise<void> => {
     if (isDisabled) {
@@ -94,6 +113,7 @@ export function ChatInputBar({
 
         <div className="flex items-end gap-2">
           <textarea
+            ref={textareaRef}
             id="chat-message-input"
             rows={1}
             value={draftMessage}
@@ -108,7 +128,7 @@ export function ChatInputBar({
                 ? 'Setujui disclaimer medis terlebih dahulu...'
                 : 'Tulis keluhan atau pertanyaan kesehatan Anda...'
             }
-            className="min-h-12 max-h-36 flex-1 resize-y rounded-nc border border-rule-strong bg-sheet px-4 py-2 text-body text-ink placeholder:text-ink-muted focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/25 disabled:bg-canvas disabled:opacity-60"
+            className="min-h-12 flex-1 resize-none overflow-hidden rounded-nc border border-rule-strong bg-sheet px-4 py-2 text-body text-ink placeholder:text-ink-muted focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/25 disabled:bg-canvas disabled:opacity-60"
           />
 
           <button

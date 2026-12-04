@@ -79,16 +79,10 @@ test.describe('Chat Page E2E', () => {
       });
     });
 
+    let acceptEndpointCallCount = 0;
     await page.route('**/api/auth/accept-disclaimer', async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({
-          success: true,
-          message: 'Disetujui',
-          data: { user: { ...BASE_USER, disclaimer_accepted_at: '2026-12-04T11:00:00.000Z' } },
-        }),
-      });
+      acceptEndpointCallCount += 1;
+      await route.abort();
     });
 
     await page.route('**/api/chat/messages', async (route) => {
@@ -126,10 +120,16 @@ test.describe('Chat Page E2E', () => {
     await expect(page.getByText('Persetujuan Batasan Medis')).toBeVisible();
     await page.getByRole('button', { name: 'Saya Mengerti & Setuju' }).click();
     await expect(page.getByRole('dialog')).not.toBeVisible();
+    expect(acceptEndpointCallCount).toBe(0);
 
-    await page
-      .getByLabel('Tulis keluhan atau pertanyaan kesehatan Anda')
-      .fill('Suhu badan saya 38°C sejak semalam. Langkah awal apa yang aman?');
+    // Reload halaman memastikan disclaimer hanya muncul sekali
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page.getByRole('dialog')).not.toBeVisible();
+
+    const chatTextarea = page.getByLabel('Tulis keluhan atau pertanyaan kesehatan Anda');
+    await expect(chatTextarea).toHaveCSS('overflow-y', 'hidden');
+    await expect(chatTextarea).toHaveCSS('resize', 'none');
+    await chatTextarea.fill('Suhu badan saya 38°C sejak semalam. Langkah awal apa yang aman?');
     await page.getByRole('button', { name: 'Kirim' }).click();
 
     await expect(page.getByText('Nusantara Care sedang mengetik jawaban...')).toBeVisible();

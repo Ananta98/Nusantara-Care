@@ -5,7 +5,6 @@ import { ToastContainer } from '../components/ui/ToastContainer';
 import { AuthContext, type AuthContextValue } from '../context/AuthContext';
 import { ToastProvider } from '../context/ToastContext';
 import { ApiClientError } from '../services/apiClient';
-import * as authApi from '../services/auth.api';
 import * as chatApi from '../services/chat.api';
 import * as sessionApi from '../services/session.api';
 import { authUserSchema, type AuthUser } from '../types/auth.types';
@@ -99,17 +98,16 @@ function renderChatPage(params: {
 describe('ChatPage', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    window.localStorage.clear();
     vi.spyOn(sessionApi, 'fetchChatSessions').mockResolvedValue([MOCK_SESSION]);
   });
 
   afterEach(() => {
     cleanup();
+    window.localStorage.clear();
   });
 
-  it('menampilkan DisclaimerModal wajib saat disclaimer_accepted_at === null dan menonaktifkan input chat', async () => {
-    const acceptedUser = createMockUser('2026-12-04T11:00:00.000Z');
-    const acceptSpy = vi.spyOn(authApi, 'acceptMedicalDisclaimer').mockResolvedValueOnce(acceptedUser);
-
+  it('menampilkan DisclaimerModal satu kali secara lokal tanpa memanggil endpoint dan mengaktifkan input chat', async () => {
     const { setAuthenticatedUserMock } = renderChatPage({
       initialRoute: '/chat',
       disclaimerAcceptedAt: null,
@@ -122,9 +120,18 @@ describe('ChatPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Saya Mengerti & Setuju' }));
 
     await waitFor(() => {
-      expect(acceptSpy).toHaveBeenCalledTimes(1);
-      expect(setAuthenticatedUserMock).toHaveBeenCalledWith(acceptedUser);
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(setAuthenticatedUserMock).toHaveBeenCalledTimes(1);
     });
+    expect(screen.getByRole('textbox')).not.toBeDisabled();
+
+    // Setelah dimuat ulang untuk user yang sama, modal tidak muncul lagi
+    cleanup();
+    renderChatPage({
+      initialRoute: '/chat',
+      disclaimerAcceptedAt: null,
+    });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('memuat ulang riwayat sesi lengkap dengan badge Riwayat dimuat ulang, rujukan sumber, dan feedback', async () => {

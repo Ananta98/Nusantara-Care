@@ -1,45 +1,41 @@
 import { Info, PhoneCall, ShieldAlert, X } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../../hooks/useToast';
-import { ApiClientError } from '../../services/apiClient';
-import { acceptMedicalDisclaimer } from '../../services/auth.api';
+import { markDisclaimerAcceptedLocally } from '../../utils/disclaimerStorage';
 
 export interface DisclaimerModalProps {
   readonly isOpen: boolean;
   readonly isMandatory: boolean;
+  readonly onAccepted?: () => void;
   readonly onClose?: () => void;
 }
 
 export function DisclaimerModal({
   isOpen,
   isMandatory,
+  onAccepted,
   onClose,
 }: DisclaimerModalProps): ReactNode {
-  const { setAuthenticatedUser } = useAuth();
-  const { showErrorToast, showSuccessToast } = useToast();
-  const [isAccepting, setIsAccepting] = useState<boolean>(false);
+  const { authState, setAuthenticatedUser } = useAuth();
+  const { showSuccessToast } = useToast();
 
   if (!isOpen) {
     return null;
   }
 
-  const handleAcceptDisclaimer = async (): Promise<void> => {
-    setIsAccepting(true);
-    try {
-      const updatedUser = await acceptMedicalDisclaimer();
-      setAuthenticatedUser(updatedUser);
-      showSuccessToast('Disclaimer medis disetujui. Anda dapat memulai obrolan.');
-      onClose?.();
-    } catch (caughtError: unknown) {
-      const errorMessage =
-        caughtError instanceof ApiClientError
-          ? caughtError.message
-          : 'Gagal menyimpan persetujuan disclaimer. Silakan coba lagi.';
-      showErrorToast(errorMessage);
-    } finally {
-      setIsAccepting(false);
+  const handleAcceptDisclaimer = (): void => {
+    if (authState.kind === 'authenticated') {
+      markDisclaimerAcceptedLocally(authState.user.id);
+      setAuthenticatedUser({
+        ...authState.user,
+        disclaimer_accepted_at: new Date().toISOString(),
+      });
     }
+
+    onAccepted?.();
+    showSuccessToast('Disclaimer medis disetujui. Anda dapat memulai obrolan.');
+    onClose?.();
   };
 
   return (
@@ -111,13 +107,10 @@ export function DisclaimerModal({
         {isMandatory ? (
           <button
             type="button"
-            disabled={isAccepting}
-            onClick={() => {
-              void handleAcceptDisclaimer();
-            }}
-            className="inline-flex min-h-12 w-full items-center justify-center rounded-nc bg-primary px-6 text-body font-semibold text-white transition-colors hover:bg-primary-hover disabled:opacity-60"
+            onClick={handleAcceptDisclaimer}
+            className="inline-flex min-h-12 w-full items-center justify-center rounded-nc bg-primary px-6 text-body font-semibold text-white transition-colors hover:bg-primary-hover"
           >
-            {isAccepting ? 'Menyimpan Persetujuan...' : 'Saya Mengerti & Setuju'}
+            Saya Mengerti &amp; Setuju
           </button>
         ) : (
           <button
