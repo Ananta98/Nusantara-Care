@@ -2,59 +2,7 @@ import { ArrowRight, MessageSquareText } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { ChatSessionSummary } from '../../types/chat.types';
-
-const INDONESIAN_MONTHS: readonly string[] = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'Mei',
-  'Jun',
-  'Jul',
-  'Agu',
-  'Sep',
-  'Okt',
-  'Nov',
-  'Des',
-];
-
-function padTwoDigits(numericValue: number): string {
-  return String(numericValue).padStart(2, '0');
-}
-
-function formatSessionTimestamp(isoTimestamp: string): string {
-  const parsedDate = new Date(isoTimestamp);
-  if (Number.isNaN(parsedDate.getTime())) {
-    return isoTimestamp;
-  }
-
-  const timeLabel = `${padTwoDigits(parsedDate.getHours())}:${padTwoDigits(parsedDate.getMinutes())}`;
-  const nowDate = new Date();
-
-  const isSameDay =
-    parsedDate.getFullYear() === nowDate.getFullYear() &&
-    parsedDate.getMonth() === nowDate.getMonth() &&
-    parsedDate.getDate() === nowDate.getDate();
-
-  if (isSameDay) {
-    return `Hari ini, ${timeLabel}`;
-  }
-
-  const yesterdayDate = new Date(nowDate);
-  yesterdayDate.setDate(nowDate.getDate() - 1);
-
-  const isYesterday =
-    parsedDate.getFullYear() === yesterdayDate.getFullYear() &&
-    parsedDate.getMonth() === yesterdayDate.getMonth() &&
-    parsedDate.getDate() === yesterdayDate.getDate();
-
-  if (isYesterday) {
-    return `Kemarin, ${timeLabel}`;
-  }
-
-  const monthName = INDONESIAN_MONTHS[parsedDate.getMonth()] ?? '';
-  return `${parsedDate.getDate()} ${monthName}, ${timeLabel}`;
-}
+import { formatRelativeSessionTime } from '../../utils/dateFormat';
 
 export interface RecentChatsSectionProps {
   readonly recentSessions: readonly ChatSessionSummary[];
@@ -125,7 +73,7 @@ export function RecentChatsSection({
                   )}
                   <div className="flex flex-wrap items-center gap-2 text-meta">
                     <span className="font-mono font-semibold text-ink">
-                      {formatSessionTimestamp(sessionSummary.updated_at)}
+                      {formatRelativeSessionTime(sessionSummary.updated_at)}
                     </span>
                     <span aria-hidden="true" className="text-ink-muted">
                       &bull;
