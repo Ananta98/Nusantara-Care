@@ -18,7 +18,7 @@ const MOCK_PROFILE_ROW = {
 };
 
 interface MockSupabaseControls {
-  readonly signUp: ReturnType<typeof vi.fn>;
+  readonly adminCreateUser: ReturnType<typeof vi.fn>;
   readonly signInWithPassword: ReturnType<typeof vi.fn>;
   readonly getUser: ReturnType<typeof vi.fn>;
   readonly refreshSession: ReturnType<typeof vi.fn>;
@@ -32,7 +32,7 @@ function createMockAuthDependencies(): {
   readonly dependencies: AuthServiceDependencies;
   readonly controls: MockSupabaseControls;
 } {
-  const signUp = vi.fn();
+  const adminCreateUser = vi.fn();
   const signInWithPassword = vi.fn();
   const getUser = vi.fn();
   const refreshSession = vi.fn();
@@ -48,10 +48,17 @@ function createMockAuthDependencies(): {
 
   const anonClient = {
     auth: {
-      signUp,
       signInWithPassword,
       getUser,
       refreshSession,
+    },
+  } as unknown as SupabaseClient;
+
+  const adminClient = {
+    auth: {
+      admin: {
+        createUser: adminCreateUser,
+      },
     },
   } as unknown as SupabaseClient;
 
@@ -79,9 +86,10 @@ function createMockAuthDependencies(): {
     dependencies: {
       createAnonClient: () => anonClient,
       createUserClient: createUserClientSpy,
+      createAdminClient: () => adminClient,
     },
     controls: {
-      signUp,
+      adminCreateUser,
       signInWithPassword,
       getUser,
       refreshSession,
@@ -114,14 +122,22 @@ describe('Auth routes (/api/auth/*)', () => {
   });
 
   describe('POST /api/auth/register', () => {
-    it('mengembalikan 201, DTO profil aman, dan mengatur HttpOnly cookies', async () => {
+    it('mengembalikan 201, DTO profil aman, dan mengatur HttpOnly cookies tanpa provider email', async () => {
       const { dependencies, controls } = createMockAuthDependencies();
-      controls.signUp.mockResolvedValueOnce({
+      controls.adminCreateUser.mockResolvedValueOnce({
         data: {
           user: {
             id: MOCK_USER_ID,
             email: MOCK_PROFILE_ROW.email,
-            identities: [{ id: 'identity-1' }],
+          },
+        },
+        error: null,
+      });
+      controls.signInWithPassword.mockResolvedValueOnce({
+        data: {
+          user: {
+            id: MOCK_USER_ID,
+            email: MOCK_PROFILE_ROW.email,
           },
           session: {
             access_token: 'access-token-register',
@@ -143,6 +159,14 @@ describe('Auth routes (/api/auth/*)', () => {
       });
 
       expect(response.status).toBe(201);
+      expect(controls.adminCreateUser).toHaveBeenCalledWith({
+        email: 'siti@email.id',
+        password: 'password123',
+        email_confirm: true,
+        user_metadata: {
+          full_name: 'Siti Rahmawati',
+        },
+      });
       expect(response.body).toEqual({
         success: true,
         message: 'Registrasi berhasil',
@@ -192,9 +216,12 @@ describe('Auth routes (/api/auth/*)', () => {
 
     it('mengembalikan 409 ketika email sudah terdaftar', async () => {
       const { dependencies, controls } = createMockAuthDependencies();
-      controls.signUp.mockResolvedValueOnce({
-        data: { user: null, session: null },
-        error: { message: 'User already registered', code: 'user_already_exists' },
+      controls.adminCreateUser.mockResolvedValueOnce({
+        data: { user: null },
+        error: {
+          message: 'A user with this email address has already been registered',
+          code: 'email_exists',
+        },
       });
 
       const app = createApp({

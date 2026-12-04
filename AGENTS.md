@@ -74,7 +74,7 @@ Nusantara Care **bukan pengganti dokter maupun tenaga medis profesional**.
 
 ### 4.2 Backend (`backend/`)
 - **Stack:** Node.js (LTS), TypeScript, Express.js, Zod, `@supabase/supabase-js`, `@google/genai` (model default `gemini-2.5-flash`, `GEMINI_API_KEY`, timeout maksimal **15 detik**, konteks maks **10 pesan terakhir**), `cookie-parser`, `cors` (`credentials: true`), `helmet`, `express-rate-limit`, `dotenv` (validasi env saat startup via Zod).
-- **Konfigurasi Demo:** Confirm Email Supabase dinonaktifkan agar registrasi langsung aktif dengan cookie (`201`).
+- **Konfigurasi Demo:** Registrasi akun langsung aktif tanpa provider/verifikasi email (backend membuat akun langsung terkonfirmasi via `auth.admin.createUser` dengan `email_confirm: true`, lalu segera login untuk mengeluarkan cookie sesi `201`; seluruh query tabel tetap memakai JWT user agar RLS ditegakkan).
 - **Struktur Folder Wajib:**
   - `src/config/` (`env.ts`, `supabase.ts`)
   - `src/middlewares/` (`requireAuth.ts`, `requireRole.ts`, `validate.ts`, `rateLimiter.ts`, `errorHandler.ts`)

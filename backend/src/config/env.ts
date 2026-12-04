@@ -9,6 +9,8 @@ const rawEnvSchema = z
     SUPABASE_URL: z.string().trim().url('SUPABASE_URL harus berupa URL valid'),
     SUPABASE_ANON_KEY: z.string().trim().min(1).optional(),
     SUPABASE_PUBLISHABLE_KEY: z.string().trim().min(1).optional(),
+    SUPABASE_SECRET_KEY: z.string().trim().min(1).optional(),
+    SUPABASE_SERVICE_ROLE_KEY: z.string().trim().min(1).optional(),
     GEMINI_API_KEY: z.string().trim().min(1, 'GEMINI_API_KEY wajib diisi'),
     GEMINI_MODEL: z.string().trim().min(1).default('gemini-2.5-flash'),
   })
@@ -32,6 +34,7 @@ export interface BackendEnv {
   readonly COOKIE_SAME_SITE: 'lax' | 'strict' | 'none';
   readonly SUPABASE_URL: string;
   readonly SUPABASE_ANON_KEY: string;
+  readonly SUPABASE_SECRET_KEY: string | undefined;
   readonly GEMINI_API_KEY: string;
   readonly GEMINI_MODEL: string;
 }
@@ -50,6 +53,8 @@ export function parseEnv(rawEnv: NodeJS.ProcessEnv): BackendEnv {
 
   const resolvedSupabaseKey =
     parsedEnv.data.SUPABASE_ANON_KEY ?? parsedEnv.data.SUPABASE_PUBLISHABLE_KEY ?? '';
+  const resolvedSecretKey =
+    parsedEnv.data.SUPABASE_SECRET_KEY ?? parsedEnv.data.SUPABASE_SERVICE_ROLE_KEY;
 
   return {
     PORT: parsedEnv.data.PORT,
@@ -58,6 +63,7 @@ export function parseEnv(rawEnv: NodeJS.ProcessEnv): BackendEnv {
     COOKIE_SAME_SITE: parsedEnv.data.COOKIE_SAME_SITE,
     SUPABASE_URL: parsedEnv.data.SUPABASE_URL,
     SUPABASE_ANON_KEY: resolvedSupabaseKey,
+    SUPABASE_SECRET_KEY: resolvedSecretKey,
     GEMINI_API_KEY: parsedEnv.data.GEMINI_API_KEY,
     GEMINI_MODEL: parsedEnv.data.GEMINI_MODEL,
   };

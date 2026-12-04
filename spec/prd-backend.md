@@ -18,7 +18,7 @@ Backend Nusantara Care bertugas sebagai API server yang aman, cepat, dan terstru
 ## 2. Tech Stack Backend
 - **Runtime & Bahasa:** Node.js (LTS) + TypeScript (`strict: true`)
 - **Framework Web:** Express.js
-- **Database & Auth:** PostgreSQL + Supabase Auth (`@supabase/supabase-js`) — *Confirm Email* dinonaktifkan untuk alur demo
+- **Database & Auth:** PostgreSQL + Supabase Auth (`@supabase/supabase-js`) — registrasi langsung aktif tanpa pengiriman/verifikasi email (menggunakan `auth.admin.createUser` dengan `email_confirm: true` lalu langsung membuat sesi token user)
 - **Provider LLM:** Google Gemini API (`@google/genai`, model default `gemini-2.5-flash`, `GEMINI_API_KEY` via `.env`)
 - **Validasi Schema:** Zod
 - **Keamanan & HTTP:** `cookie-parser`, `cors` (`credentials: true`), `helmet`, `express-rate-limit`

@@ -1,6 +1,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
-import { createAnonSupabaseClient, createUserSupabaseClient } from '../config/supabase.js';
+import {
+  createAdminSupabaseClient,
+  createAnonSupabaseClient,
+  createUserSupabaseClient,
+} from '../config/supabase.js';
 import {
   userIdSchema,
   userRoleSchema,
@@ -40,11 +44,13 @@ export interface ResolvedAuthSession {
 export interface AuthServiceDependencies {
   readonly createAnonClient: () => SupabaseClient;
   readonly createUserClient: (accessToken: string) => SupabaseClient;
+  readonly createAdminClient: () => SupabaseClient;
 }
 
 const defaultDependencies: AuthServiceDependencies = {
   createAnonClient: createAnonSupabaseClient,
   createUserClient: createUserSupabaseClient,
+  createAdminClient: createAdminSupabaseClient,
 };
 
 function parseProfileRow(rawProfileRow: unknown): UserProfileDto {
@@ -67,6 +73,7 @@ function isDuplicateEmailAuthError(errorMessage: string, errorCode?: string): bo
     errorCode === 'user_already_exists' ||
     errorCode === 'email_exists' ||
     normalizedMessage.includes('already registered') ||
+    normalizedMessage.includes('already been registered') ||
     normalizedMessage.includes('already exists')
   );
 }
@@ -75,8 +82,7 @@ function isInvalidCredentialsAuthError(errorMessage: string, errorCode?: string)
   const normalizedMessage = errorMessage.toLowerCase();
   return (
     errorCode === 'invalid_credentials' ||
-    normalizedMessage.includes('invalid login credentials') ||
-    normalizedMessage.includes('email not confirmed')
+    normalizedMessage.includes('invalid login credentials')
   );
 }
 
@@ -168,27 +174,29 @@ export async function registerUser(
   registerInput: RegisterBody,
   dependencies: AuthServiceDependencies = defaultDependencies,
 ): Promise<AuthSessionResult> {
+  const adminClient = dependencies.createAdminClient();
   const anonClient = dependencies.createAnonClient();
 
-  const { data: signUpData, error: signUpError } = await anonClient.auth.signUp({
-    email: registerInput.email,
-    password: registerInput.password,
-    options: {
-      data: {
+  const { data: createdUserData, error: createUserError } = await adminClient.auth.admin.createUser(
+    {
+      email: registerInput.email,
+      password: registerInput.password,
+      email_confirm: true,
+      user_metadata: {
         full_name: registerInput.full_name,
       },
     },
-  });
+  );
 
-  if (signUpError !== null) {
-    if (isDuplicateEmailAuthError(signUpError.message, signUpError.code)) {
+  if (createUserError !== null) {
+    if (isDuplicateEmailAuthError(createUserError.message, createUserError.code)) {
       throw new AppError({
         statusCode: 409,
         message: 'Email sudah terdaftar',
       });
     }
 
-    if (signUpError.code === 'email_address_invalid') {
+    if (createUserError.code === 'email_address_invalid') {
       throw new AppError({
         statusCode: 400,
         message: 'Format email tidak valid atau tidak didukung',
@@ -196,8 +204,8 @@ export async function registerUser(
     }
 
     logger.error('Gagal mendaftarkan pengguna di Supabase Auth', {
-      authErrorCode: signUpError.code ?? 'unknown',
-      authErrorMessage: signUpError.message,
+      authErrorCode: createUserError.code ?? 'unknown',
+      authErrorMessage: createUserError.message,
     });
     throw new AppError({
       statusCode: 500,
@@ -205,28 +213,29 @@ export async function registerUser(
     });
   }
 
-  const createdAuthUser = signUpData.user;
-  const createdSession = signUpData.session;
-
-  if (
-    createdAuthUser !== null &&
-    Array.isArray(createdAuthUser.identities) &&
-    createdAuthUser.identities.length === 0
-  ) {
+  const createdAuthUser = createdUserData.user;
+  if (createdAuthUser === null) {
+    logger.error('Supabase admin.createUser tidak mengembalikan data pengguna');
     throw new AppError({
-      statusCode: 409,
-      message: 'Email sudah terdaftar',
+      statusCode: 500,
+      message: 'Gagal mendaftarkan akun. Silakan coba lagi.',
     });
   }
 
-  if (createdAuthUser === null || createdSession === null) {
-    logger.error('Supabase signUp tidak mengembalikan sesi aktif', {
-      hasUser: createdAuthUser !== null,
-      hasSession: createdSession !== null,
+  const { data: signInData, error: signInError } = await anonClient.auth.signInWithPassword({
+    email: registerInput.email,
+    password: registerInput.password,
+  });
+
+  const createdSession = signInData.session;
+  if (signInError !== null || createdSession === null) {
+    logger.error('Gagal membuat sesi login setelah registrasi', {
+      authErrorCode: signInError?.code ?? 'unknown',
+      authErrorMessage: signInError?.message ?? 'session null',
     });
     throw new AppError({
       statusCode: 500,
-      message: 'Registrasi memerlukan sesi aktif. Pastikan Confirm Email dinonaktifkan.',
+      message: 'Akun berhasil dibuat, tetapi gagal memulai sesi. Silakan login.',
     });
   }
 
