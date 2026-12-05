@@ -59,7 +59,7 @@ test.describe('Chat Page E2E', () => {
     });
   });
 
-  test('enforces mandatory DisclaimerModal, sends message with typing indicator, citations, and feedback', async ({
+  test('opens chat directly without mandatory DisclaimerModal, sends message with typing indicator, citations, and feedback', async ({
     page,
   }) => {
     const pageErrors: string[] = [];
@@ -77,12 +77,6 @@ test.describe('Chat Page E2E', () => {
           data: { user: { ...BASE_USER, disclaimer_accepted_at: null } },
         }),
       });
-    });
-
-    let acceptEndpointCallCount = 0;
-    await page.route('**/api/auth/accept-disclaimer', async (route) => {
-      acceptEndpointCallCount += 1;
-      await route.abort();
     });
 
     await page.route('**/api/chat/messages', async (route) => {
@@ -115,15 +109,6 @@ test.describe('Chat Page E2E', () => {
     });
 
     await page.goto('/chat', { waitUntil: 'domcontentloaded' });
-
-    await expect(page.getByRole('dialog')).toBeVisible();
-    await expect(page.getByText('Persetujuan Batasan Medis')).toBeVisible();
-    await page.getByRole('button', { name: 'Saya Mengerti & Setuju' }).click();
-    await expect(page.getByRole('dialog')).not.toBeVisible();
-    expect(acceptEndpointCallCount).toBe(0);
-
-    // Reload halaman memastikan disclaimer hanya muncul sekali
-    await page.reload({ waitUntil: 'domcontentloaded' });
     await expect(page.getByRole('dialog')).not.toBeVisible();
 
     const chatTextarea = page.getByLabel('Tulis keluhan atau pertanyaan kesehatan Anda');

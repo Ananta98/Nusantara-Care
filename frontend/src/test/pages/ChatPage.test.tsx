@@ -107,31 +107,14 @@ describe('ChatPage', () => {
     window.localStorage.clear();
   });
 
-  it('menampilkan DisclaimerModal satu kali secara lokal tanpa memanggil endpoint dan mengaktifkan input chat', async () => {
-    const { setAuthenticatedUserMock } = renderChatPage({
-      initialRoute: '/chat',
-      disclaimerAcceptedAt: null,
-    });
-
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(screen.getByText('Persetujuan Batasan Medis')).toBeInTheDocument();
-    expect(screen.getByRole('textbox')).toBeDisabled();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Saya Mengerti & Setuju' }));
-
-    await waitFor(() => {
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-      expect(setAuthenticatedUserMock).toHaveBeenCalledTimes(1);
-    });
-    expect(screen.getByRole('textbox')).not.toBeDisabled();
-
-    // Setelah dimuat ulang untuk user yang sama, modal tidak muncul lagi
-    cleanup();
+  it('langsung mengaktifkan input chat tanpa memblokir dengan DisclaimerModal wajib', async () => {
     renderChatPage({
       initialRoute: '/chat',
       disclaimerAcceptedAt: null,
     });
+
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('textbox')).not.toBeDisabled();
   });
 
   it('memuat ulang riwayat sesi lengkap dengan badge Riwayat dimuat ulang, rujukan sumber, dan feedback', async () => {

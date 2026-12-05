@@ -132,7 +132,6 @@ export async function sendUserChatMessage(
   params: {
     readonly userId: UserId;
     readonly accessToken: string;
-    readonly disclaimerAcceptedAt: string | null;
     readonly sessionId?: SessionId;
     readonly message: string;
     readonly onSessionReady?: (readyEvent: ChatSessionReadyEvent) => void;
@@ -140,13 +139,6 @@ export async function sendUserChatMessage(
   },
   dependencies: ChatServiceDependencies = defaultDependencies,
 ): Promise<SendMessageResultDto> {
-  if (params.disclaimerAcceptedAt === null) {
-    throw new AppError({
-      statusCode: 403,
-      message: 'Harap setujui disclaimer medis terlebih dahulu',
-    });
-  }
-
   const userClient = dependencies.createUserClient(params.accessToken);
   let activeSessionRow: z.infer<typeof sessionRowSchema>;
   let existingMessageCount = 0;

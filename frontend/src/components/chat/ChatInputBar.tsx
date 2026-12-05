@@ -15,7 +15,6 @@ export interface ChatInputBarProps {
   readonly onDraftMessageChange: (nextValue: string) => void;
   readonly onSendMessage: (validatedMessage: string) => Promise<void>;
   readonly isSubmitting: boolean;
-  readonly isDisclaimerRequired: boolean;
   readonly isEmergencyLocked: boolean;
   readonly onUnlockEmergency: () => void;
 }
@@ -25,14 +24,13 @@ export function ChatInputBar({
   onDraftMessageChange,
   onSendMessage,
   isSubmitting,
-  isDisclaimerRequired,
   isEmergencyLocked,
   onUnlockEmergency,
 }: ChatInputBarProps): ReactNode {
   const [validationError, setValidationError] = useState<string | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
-  const isDisabled = isSubmitting || isDisclaimerRequired;
+  const isDisabled = isSubmitting;
 
   useEffect(() => {
     const textareaElement = textareaRef.current;
@@ -123,11 +121,7 @@ export function ChatInputBar({
             maxLength={1000}
             aria-invalid={validationError !== null}
             aria-describedby={validationError !== null ? 'chat-input-error' : 'chat-input-hint'}
-            placeholder={
-              isDisclaimerRequired
-                ? 'Setujui disclaimer medis terlebih dahulu...'
-                : 'Tulis keluhan atau pertanyaan kesehatan Anda...'
-            }
+            placeholder="Tulis keluhan atau pertanyaan kesehatan Anda..."
             className="min-h-12 flex-1 resize-none overflow-hidden rounded-nc border border-rule-strong bg-sheet px-4 py-2 text-body text-ink placeholder:text-ink-muted focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/25 disabled:bg-canvas disabled:opacity-60"
           />
 

@@ -7,13 +7,11 @@ import { MedicalDisclaimerBanner } from '../../components/chat/MedicalDisclaimer
 import { MessageList } from '../../components/chat/MessageList';
 import { QuickTopicChips } from '../../components/chat/QuickTopicChips';
 import { SessionSidebar } from '../../components/chat/SessionSidebar';
-import { useAuth } from '../../hooks/useAuth';
 import { useChatMessages } from '../../hooks/useChatMessages';
 import { useToast } from '../../hooks/useToast';
 import { ApiClientError } from '../../services/apiClient';
 import { fetchChatSessions } from '../../services/session.api';
 import type { ChatSessionSummary } from '../../types/chat.types';
-import { hasAcceptedDisclaimerLocally } from '../../utils/disclaimerStorage';
 
 function extractInitialPromptFromState(routeState: unknown): string | undefined {
   if (
@@ -31,21 +29,11 @@ export function ChatPage(): ReactNode {
   const { sessionId } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
-  const { authState } = useAuth();
   const { showErrorToast } = useToast();
 
   const [sidebarSessions, setSidebarSessions] = useState<readonly ChatSessionSummary[]>([]);
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState<boolean>(false);
   const [isInfoDisclaimerOpen, setIsInfoDisclaimerOpen] = useState<boolean>(false);
-  const [hasAcceptedThisVisit, setHasAcceptedThisVisit] = useState<boolean>(false);
-
-  const isDisclaimerAccepted =
-    hasAcceptedThisVisit ||
-    (authState.kind === 'authenticated' &&
-      (authState.user.disclaimer_accepted_at !== null ||
-        hasAcceptedDisclaimerLocally(authState.user.id)));
-
-  const isDisclaimerMandatory = authState.kind === 'authenticated' && !isDisclaimerAccepted;
 
   const initialPrompt = extractInitialPromptFromState(location.state);
 
@@ -116,7 +104,7 @@ export function ChatPage(): ReactNode {
   };
 
   const handleSelectQuickTopic = (promptText: string): void => {
-    if (isDisclaimerMandatory || isSubmitting) {
+    if (isSubmitting) {
       return;
     }
     void sendMessage(promptText);
@@ -224,7 +212,7 @@ export function ChatPage(): ReactNode {
 
           {loadState.kind === 'idle' && messages.length === 0 && !isSubmitting && (
             <QuickTopicChips
-              disabled={isDisclaimerMandatory || isSubmitting}
+              disabled={isSubmitting}
               onSelectPrompt={handleSelectQuickTopic}
             />
           )}
@@ -247,18 +235,14 @@ export function ChatPage(): ReactNode {
           onDraftMessageChange={setDraftMessage}
           onSendMessage={sendMessage}
           isSubmitting={isSubmitting}
-          isDisclaimerRequired={isDisclaimerMandatory}
           isEmergencyLocked={isEmergencyLocked}
           onUnlockEmergency={unlockEmergencyInput}
         />
       </div>
 
       <DisclaimerModal
-        isOpen={isDisclaimerMandatory || isInfoDisclaimerOpen}
-        isMandatory={isDisclaimerMandatory}
-        onAccepted={() => {
-          setHasAcceptedThisVisit(true);
-        }}
+        isOpen={isInfoDisclaimerOpen}
+        isMandatory={false}
         onClose={() => {
           setIsInfoDisclaimerOpen(false);
         }}

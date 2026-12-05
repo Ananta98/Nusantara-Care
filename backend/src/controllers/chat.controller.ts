@@ -75,7 +75,6 @@ export function createChatControllers(
           {
             userId: authContext.user.id,
             accessToken: authContext.accessToken,
-            disclaimerAcceptedAt: authContext.user.disclaimer_accepted_at,
             sessionId: validatedBody.session_id,
             message: validatedBody.message,
           },
@@ -103,7 +102,6 @@ export function createChatControllers(
         {
           userId: authContext.user.id,
           accessToken: authContext.accessToken,
-          disclaimerAcceptedAt: authContext.user.disclaimer_accepted_at,
           sessionId: validatedBody.session_id,
           message: validatedBody.message,
           onSessionReady: (readyEvent) => {

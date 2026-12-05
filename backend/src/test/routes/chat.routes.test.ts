@@ -178,8 +178,10 @@ describe('Chat routes (/api/chat/*)', () => {
     process.env.GEMINI_API_KEY = 'gemini-test-key';
   });
 
-  it('menolak POST /api/chat/messages dengan 403 jika disclaimer belum disetujui', async () => {
-    const generateReplyMock = vi.fn();
+  it('mengizinkan POST /api/chat/messages langsung tanpa perlu persetujuan disclaimer terlebih dahulu', async () => {
+    const generateReplyMock = vi
+      .fn()
+      .mockResolvedValue('Istirahat cukup dan perbanyak minum air putih.');
     const llmClient: LlmClient = { generateReply: generateReplyMock };
     const chatDependencies: ChatServiceDependencies = {
       createUserClient: () => createMockChatSupabaseClient(),
@@ -197,9 +199,9 @@ describe('Chat routes (/api/chat/*)', () => {
       .set('Cookie', [`${ACCESS_TOKEN_COOKIE_NAME}=valid-token`])
       .send({ message: 'Saya demam ringan sejak semalam' });
 
-    expect(response.status).toBe(403);
-    expect(response.body.message).toBe('Harap setujui disclaimer medis terlebih dahulu');
-    expect(generateReplyMock).not.toHaveBeenCalled();
+    expect(response.status).toBe(201);
+    expect(response.body.success).toBe(true);
+    expect(generateReplyMock).toHaveBeenCalledTimes(1);
   });
 
   it('membuat sesi baru dan mengembalikan 201 JSON pada POST /api/chat/messages', async () => {
