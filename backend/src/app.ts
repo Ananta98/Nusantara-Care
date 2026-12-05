@@ -15,6 +15,19 @@ export interface CreateAppOptions {
   readonly sessionDependencies?: SessionServiceDependencies;
 }
 
+function resolveCorsOrigin(rawCorsOrigin: string): string | string[] {
+  const origins = rawCorsOrigin
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter((origin) => origin.length > 0);
+
+  if (origins.length <= 1) {
+    return origins[0] ?? rawCorsOrigin;
+  }
+
+  return origins;
+}
+
 export function createApp(options: CreateAppOptions): Express {
   const app = express();
 
@@ -22,7 +35,7 @@ export function createApp(options: CreateAppOptions): Express {
   app.use(helmet());
   app.use(
     cors({
-      origin: options.corsOrigin,
+      origin: resolveCorsOrigin(options.corsOrigin),
       credentials: true,
     }),
   );
