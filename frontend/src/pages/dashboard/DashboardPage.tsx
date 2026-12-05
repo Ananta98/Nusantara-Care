@@ -1,13 +1,13 @@
 import { AlertCircle, Plus, RefreshCw } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { DashboardSkeleton } from '../components/dashboard/DashboardSkeleton';
-import { PopularFaqSection } from '../components/dashboard/PopularFaqSection';
-import { RecentChatsSection } from '../components/dashboard/RecentChatsSection';
-import { AppShell } from '../components/layout/AppShell';
-import { useAuth } from '../hooks/useAuth';
-import { useDashboardSummary } from '../hooks/useDashboardSummary';
-import type { PopularFaqTopic } from '../types/chat.types';
+import { DashboardSkeleton } from '../../components/dashboard/DashboardSkeleton';
+import { PopularFaqSection } from '../../components/dashboard/PopularFaqSection';
+import { RecentChatsSection } from '../../components/dashboard/RecentChatsSection';
+import { AppShell } from '../../components/layout/AppShell';
+import { useAuth } from '../../hooks/useAuth';
+import { useDashboardSummary } from '../../hooks/useDashboardSummary';
+import type { PopularFaqTopic } from '../../types/chat.types';
 
 export function DashboardPage(): ReactNode {
   const navigate = useNavigate();

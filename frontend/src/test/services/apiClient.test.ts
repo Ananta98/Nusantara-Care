@@ -7,7 +7,7 @@ import {
   normalizeApiError,
   parseApiResponse,
   resolveApiBaseUrl,
-} from './apiClient';
+} from '../../services/apiClient';
 
 describe('apiClient', () => {
   it('mengaktifkan withCredentials dan timeout 20 detik sesuai aturan keamanan', () => {

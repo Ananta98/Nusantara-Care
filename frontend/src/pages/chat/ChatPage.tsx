@@ -1,19 +1,19 @@
 import { AlertCircle, Menu, Plus, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { ChatInputBar } from '../components/chat/ChatInputBar';
-import { DisclaimerModal } from '../components/chat/DisclaimerModal';
-import { MedicalDisclaimerBanner } from '../components/chat/MedicalDisclaimerBanner';
-import { MessageList } from '../components/chat/MessageList';
-import { QuickTopicChips } from '../components/chat/QuickTopicChips';
-import { SessionSidebar } from '../components/chat/SessionSidebar';
-import { useAuth } from '../hooks/useAuth';
-import { useChatMessages } from '../hooks/useChatMessages';
-import { useToast } from '../hooks/useToast';
-import { ApiClientError } from '../services/apiClient';
-import { fetchChatSessions } from '../services/session.api';
-import type { ChatSessionSummary } from '../types/chat.types';
-import { hasAcceptedDisclaimerLocally } from '../utils/disclaimerStorage';
+import { ChatInputBar } from '../../components/chat/ChatInputBar';
+import { DisclaimerModal } from '../../components/chat/DisclaimerModal';
+import { MedicalDisclaimerBanner } from '../../components/chat/MedicalDisclaimerBanner';
+import { MessageList } from '../../components/chat/MessageList';
+import { QuickTopicChips } from '../../components/chat/QuickTopicChips';
+import { SessionSidebar } from '../../components/chat/SessionSidebar';
+import { useAuth } from '../../hooks/useAuth';
+import { useChatMessages } from '../../hooks/useChatMessages';
+import { useToast } from '../../hooks/useToast';
+import { ApiClientError } from '../../services/apiClient';
+import { fetchChatSessions } from '../../services/session.api';
+import type { ChatSessionSummary } from '../../types/chat.types';
+import { hasAcceptedDisclaimerLocally } from '../../utils/disclaimerStorage';
 
 function extractInitialPromptFromState(routeState: unknown): string | undefined {
   if (

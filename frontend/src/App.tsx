@@ -5,14 +5,14 @@ import { ProtectedRoute } from './components/layout/ProtectedRoute';
 import { ToastContainer } from './components/ui/ToastContainer';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
-import { ChatPage } from './pages/ChatPage';
-import { DashboardPage } from './pages/DashboardPage';
-import { HistoryPage } from './pages/HistoryPage';
-import { LandingPage } from './pages/LandingPage';
-import { LoginPage } from './pages/LoginPage';
-import { NotFoundPage } from './pages/NotFoundPage';
-import { ProfilePage } from './pages/ProfilePage';
-import { RegisterPage } from './pages/RegisterPage';
+import { ChatPage } from './pages/chat';
+import { DashboardPage } from './pages/dashboard';
+import { HistoryPage } from './pages/history';
+import { LandingPage } from './pages/landing';
+import { LoginPage } from './pages/login';
+import { NotFoundPage } from './pages/not-found';
+import { ProfilePage } from './pages/profile';
+import { RegisterPage } from './pages/register';
 
 export function App(): ReactNode {
   return (

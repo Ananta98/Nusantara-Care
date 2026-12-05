@@ -2,11 +2,11 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import type { ReactNode } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ToastContainer } from '../components/ui/ToastContainer';
-import { AuthContext, type AuthContextValue } from '../context/AuthContext';
-import { ToastProvider } from '../context/ToastContext';
-import { authUserSchema, type AuthUser } from '../types/auth.types';
-import { ProfilePage } from './ProfilePage';
+import { ToastContainer } from '../../components/ui/ToastContainer';
+import { AuthContext, type AuthContextValue } from '../../context/AuthContext';
+import { ToastProvider } from '../../context/ToastContext';
+import { authUserSchema, type AuthUser } from '../../types/auth.types';
+import { ProfilePage } from '../../pages/profile';
 
 function createAuthenticatedUser(): AuthUser {
   return authUserSchema.parse({

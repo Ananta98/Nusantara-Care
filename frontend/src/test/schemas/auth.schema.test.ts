@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { loginSchema, registerSchema, updateProfileSchema } from './auth.schema';
+import { loginSchema, registerSchema, updateProfileSchema } from '../../schemas/auth.schema';
 
 describe('auth.schema', () => {
   it('menerima input registrasi yang valid dan melakukan trim', () => {

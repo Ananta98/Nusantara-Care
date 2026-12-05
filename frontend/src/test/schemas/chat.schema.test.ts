@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { messageIdSchema, sessionIdSchema } from '../types/chat.types';
-import { sendChatMessageSchema, submitFeedbackSchema } from './chat.schema';
+import { messageIdSchema, sessionIdSchema } from '../../types/chat.types';
+import { sendChatMessageSchema, submitFeedbackSchema } from '../../schemas/chat.schema';
 
 describe('chat.schema', () => {
   it('menerima pesan valid dan menolak pesan kosong atau melebihi 1000 karakter', () => {

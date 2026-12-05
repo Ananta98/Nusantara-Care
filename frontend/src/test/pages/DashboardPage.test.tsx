@@ -2,14 +2,14 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ToastContainer } from '../components/ui/ToastContainer';
-import { AuthContext, type AuthContextValue } from '../context/AuthContext';
-import { ToastProvider } from '../context/ToastContext';
-import { ApiClientError } from '../services/apiClient';
-import * as dashboardApi from '../services/dashboard.api';
-import { authUserSchema, type AuthUser } from '../types/auth.types';
-import { dashboardSummarySchema, type DashboardSummary } from '../types/chat.types';
-import { DashboardPage } from './DashboardPage';
+import { ToastContainer } from '../../components/ui/ToastContainer';
+import { AuthContext, type AuthContextValue } from '../../context/AuthContext';
+import { ToastProvider } from '../../context/ToastContext';
+import { ApiClientError } from '../../services/apiClient';
+import * as dashboardApi from '../../services/dashboard.api';
+import { authUserSchema, type AuthUser } from '../../types/auth.types';
+import { dashboardSummarySchema, type DashboardSummary } from '../../types/chat.types';
+import { DashboardPage } from '../../pages/dashboard';
 
 function createMockUser(): AuthUser {
   return authUserSchema.parse({

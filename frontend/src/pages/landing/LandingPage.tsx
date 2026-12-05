@@ -1,8 +1,8 @@
 import { Loader2 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../hooks/useAuth';
-import { fetchCurrentUser } from '../services/auth.api';
+import { useAuth } from '../../hooks/useAuth';
+import { fetchCurrentUser } from '../../services/auth.api';
 
 interface HighlightItem {
   readonly indexLabel: string;

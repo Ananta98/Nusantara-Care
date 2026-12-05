@@ -2,13 +2,13 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import type { ReactNode } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ToastContainer } from '../components/ui/ToastContainer';
-import { AuthContext, type AuthContextValue } from '../context/AuthContext';
-import { ToastProvider } from '../context/ToastContext';
-import { ApiClientError } from '../services/apiClient';
-import * as authApi from '../services/auth.api';
-import { authUserSchema, type AuthUser } from '../types/auth.types';
-import { RegisterPage } from './RegisterPage';
+import { ToastContainer } from '../../components/ui/ToastContainer';
+import { AuthContext, type AuthContextValue } from '../../context/AuthContext';
+import { ToastProvider } from '../../context/ToastContext';
+import { ApiClientError } from '../../services/apiClient';
+import * as authApi from '../../services/auth.api';
+import { authUserSchema, type AuthUser } from '../../types/auth.types';
+import { RegisterPage } from '../../pages/register';
 
 function createMockRegisteredUser(): AuthUser {
   return authUserSchema.parse({

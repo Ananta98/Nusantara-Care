@@ -2,11 +2,11 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AuthContext, type AuthContextValue } from '../context/AuthContext';
-import { ApiClientError } from '../services/apiClient';
-import * as authApi from '../services/auth.api';
-import { authUserSchema, type AuthUser } from '../types/auth.types';
-import { LandingPage } from './LandingPage';
+import { AuthContext, type AuthContextValue } from '../../context/AuthContext';
+import { ApiClientError } from '../../services/apiClient';
+import * as authApi from '../../services/auth.api';
+import { authUserSchema, type AuthUser } from '../../types/auth.types';
+import { LandingPage } from '../../pages/landing';
 
 function createMockUser(): AuthUser {
   return authUserSchema.parse({

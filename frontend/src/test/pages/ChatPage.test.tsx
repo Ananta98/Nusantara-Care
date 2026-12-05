@@ -1,20 +1,20 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ToastContainer } from '../components/ui/ToastContainer';
-import { AuthContext, type AuthContextValue } from '../context/AuthContext';
-import { ToastProvider } from '../context/ToastContext';
-import { ApiClientError } from '../services/apiClient';
-import * as chatApi from '../services/chat.api';
-import * as sessionApi from '../services/session.api';
-import { authUserSchema, type AuthUser } from '../types/auth.types';
+import { ToastContainer } from '../../components/ui/ToastContainer';
+import { AuthContext, type AuthContextValue } from '../../context/AuthContext';
+import { ToastProvider } from '../../context/ToastContext';
+import { ApiClientError } from '../../services/apiClient';
+import * as chatApi from '../../services/chat.api';
+import * as sessionApi from '../../services/session.api';
+import { authUserSchema, type AuthUser } from '../../types/auth.types';
 import {
   chatMessageSchema,
   chatSessionSummarySchema,
   type ChatMessage,
   type ChatSessionSummary,
-} from '../types/chat.types';
-import { ChatPage } from './ChatPage';
+} from '../../types/chat.types';
+import { ChatPage } from '../../pages/chat';
 
 function createMockUser(disclaimerAcceptedAt: string | null): AuthUser {
   return authUserSchema.parse({

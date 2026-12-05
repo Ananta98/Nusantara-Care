@@ -1,9 +1,9 @@
 import { AlertTriangle, Info, Loader2, LogOut, ShieldCheck } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AppShell } from '../components/layout/AppShell';
-import { useAuth } from '../hooks/useAuth';
-import { useToast } from '../hooks/useToast';
+import { AppShell } from '../../components/layout/AppShell';
+import { useAuth } from '../../hooks/useAuth';
+import { useToast } from '../../hooks/useToast';
 
 function buildInitials(fullName: string): string {
   const parts = fullName

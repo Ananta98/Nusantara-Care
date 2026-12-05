@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { chatSessionSummarySchema } from '../types/chat.types';
+import { chatSessionSummarySchema } from '../../types/chat.types';
 import {
   formatClockTime,
   formatHistoryRowTime,
   formatRelativeSessionTime,
   groupSessionsByDate,
-} from './dateFormat';
+} from '../../utils/dateFormat';
 
 describe('dateFormat utilities', () => {
   const referenceDate = new Date(2026, 11, 4, 18, 0, 0);

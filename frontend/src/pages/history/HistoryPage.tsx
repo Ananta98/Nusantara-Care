@@ -1,11 +1,11 @@
 import { AlertCircle, Plus, RefreshCw } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { EmptySearchState } from '../components/history/EmptySearchState';
-import { HistoryList } from '../components/history/HistoryList';
-import { HistorySearchBar } from '../components/history/HistorySearchBar';
-import { AppShell } from '../components/layout/AppShell';
-import { useChatSessions } from '../hooks/useChatSessions';
+import { EmptySearchState } from '../../components/history/EmptySearchState';
+import { HistoryList } from '../../components/history/HistoryList';
+import { HistorySearchBar } from '../../components/history/HistorySearchBar';
+import { AppShell } from '../../components/layout/AppShell';
+import { useChatSessions } from '../../hooks/useChatSessions';
 
 function HistorySkeleton(): ReactNode {
   return (

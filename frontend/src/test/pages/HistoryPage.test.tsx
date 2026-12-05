@@ -1,13 +1,13 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ToastContainer } from '../components/ui/ToastContainer';
-import { AuthContext, type AuthContextValue } from '../context/AuthContext';
-import { ToastProvider } from '../context/ToastContext';
-import * as sessionApi from '../services/session.api';
-import { authUserSchema, type AuthUser } from '../types/auth.types';
-import { chatSessionSummarySchema, type ChatSessionSummary } from '../types/chat.types';
-import { HistoryPage } from './HistoryPage';
+import { ToastContainer } from '../../components/ui/ToastContainer';
+import { AuthContext, type AuthContextValue } from '../../context/AuthContext';
+import { ToastProvider } from '../../context/ToastContext';
+import * as sessionApi from '../../services/session.api';
+import { authUserSchema, type AuthUser } from '../../types/auth.types';
+import { chatSessionSummarySchema, type ChatSessionSummary } from '../../types/chat.types';
+import { HistoryPage } from '../../pages/history';
 
 function createMockUser(): AuthUser {
   return authUserSchema.parse({
