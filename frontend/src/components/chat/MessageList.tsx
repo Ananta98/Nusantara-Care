@@ -9,6 +9,7 @@ import { TypingIndicator } from './TypingIndicator';
 export interface MessageListProps {
   readonly messages: readonly ChatMessage[];
   readonly isTyping: boolean;
+  readonly streamingMessageId?: MessageId | null;
   readonly updatingFeedbackMessageId: MessageId | null;
   readonly onSubmitFeedback: (messageId: MessageId, nextFeedback: MessageFeedback) => void;
 }
@@ -65,17 +66,19 @@ function renderSafeMessageContent(rawContent: string): ReactNode {
 export function MessageList({
   messages,
   isTyping,
+  streamingMessageId = null,
   updatingFeedbackMessageId,
   onSubmitFeedback,
 }: MessageListProps): ReactNode {
   const bottomAnchorRef = useRef<HTMLDivElement | null>(null);
+  const lastMessageContent = messages[messages.length - 1]?.content ?? '';
 
   useEffect(() => {
     const anchorElement = bottomAnchorRef.current;
     if (anchorElement !== null && typeof anchorElement.scrollIntoView === 'function') {
       anchorElement.scrollIntoView({ behavior: 'smooth', block: 'end' });
     }
-  }, [messages.length, isTyping]);
+  }, [messages.length, lastMessageContent, isTyping]);
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
@@ -102,6 +105,8 @@ export function MessageList({
           );
         }
 
+        const isStreamingMessage = streamingMessageId !== null && chatMessage.id === streamingMessageId;
+
         return (
           <article
             key={chatMessage.id}
@@ -109,30 +114,38 @@ export function MessageList({
           >
             {renderSafeMessageContent(chatMessage.content)}
 
-            <SourceCitationList sources={chatMessage.sources} />
+            {isStreamingMessage ? (
+              <p className="m-0 text-meta text-ink-muted" aria-live="polite">
+                Menulis jawaban…
+              </p>
+            ) : (
+              <>
+                <SourceCitationList sources={chatMessage.sources} />
 
-            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-rule pt-4">
-              <div className="flex flex-col gap-2">
-                {chatMessage.feedback !== null && (
-                  <p className="m-0 text-meta font-semibold text-primary-ink">
-                    Terima kasih atas masukan Anda.
-                  </p>
-                )}
-                <span className="font-mono text-meta text-ink-muted">{formattedTime}</span>
-              </div>
+                <div className="flex flex-wrap items-center justify-between gap-4 border-t border-rule pt-4">
+                  <div className="flex flex-col gap-2">
+                    {chatMessage.feedback !== null && (
+                      <p className="m-0 text-meta font-semibold text-primary-ink">
+                        Terima kasih atas masukan Anda.
+                      </p>
+                    )}
+                    <span className="font-mono text-meta text-ink-muted">{formattedTime}</span>
+                  </div>
 
-              <FeedbackButtons
-                messageId={chatMessage.id}
-                currentFeedback={chatMessage.feedback}
-                isUpdating={updatingFeedbackMessageId === chatMessage.id}
-                onSubmitFeedback={onSubmitFeedback}
-              />
-            </div>
+                  <FeedbackButtons
+                    messageId={chatMessage.id}
+                    currentFeedback={chatMessage.feedback}
+                    isUpdating={updatingFeedbackMessageId === chatMessage.id}
+                    onSubmitFeedback={onSubmitFeedback}
+                  />
+                </div>
+              </>
+            )}
           </article>
         );
       })}
 
-      {isTyping && <TypingIndicator />}
+      {isTyping && streamingMessageId === null && <TypingIndicator />}
 
       <div ref={bottomAnchorRef} aria-hidden="true" />
     </div>

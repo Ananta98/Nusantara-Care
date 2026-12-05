@@ -47,6 +47,7 @@ export interface UseChatMessagesResult {
   readonly draftMessage: string;
   readonly setDraftMessage: (nextValue: string) => void;
   readonly isSubmitting: boolean;
+  readonly streamingMessageId: MessageId | null;
   readonly isHistoryReloaded: boolean;
   readonly isEmergencyLocked: boolean;
   readonly unlockEmergencyInput: () => void;
@@ -70,6 +71,7 @@ export function useChatMessages({
   const [messages, setMessages] = useState<readonly ChatMessage[]>([]);
   const [draftMessage, setDraftMessage] = useState<string>(initialPrompt ?? '');
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [streamingMessageId, setStreamingMessageId] = useState<MessageId | null>(null);
   const [isHistoryReloaded, setIsHistoryReloaded] = useState<boolean>(false);
   const [isEmergencyLocked, setIsEmergencyLocked] = useState<boolean>(false);
   const [updatingFeedbackMessageId, setUpdatingFeedbackMessageId] = useState<MessageId | null>(null);
@@ -163,9 +165,11 @@ export function useChatMessages({
   const sendMessage = useCallback(
     async (validatedMessage: string): Promise<void> => {
       const optimisticMessageId = createTemporaryMessageId();
+      const temporaryAssistantMessageId = createTemporaryMessageId();
+      const activeSessionId = currentSession?.id ?? createTemporarySessionId();
       const optimisticUserMessage: ChatMessage = {
         id: optimisticMessageId,
-        session_id: currentSession?.id ?? createTemporarySessionId(),
+        session_id: activeSessionId,
         sender: 'user',
         content: validatedMessage,
         is_emergency: false,
@@ -174,22 +178,75 @@ export function useChatMessages({
         created_at: new Date().toISOString(),
       };
 
+      let hasReceivedStreamChunk = false;
+
       setIsSubmitting(true);
+      setStreamingMessageId(null);
       setDraftMessage('');
       setMessages((previousMessages) => [...previousMessages, optimisticUserMessage]);
 
       try {
-        const sendResult = await sendChatMessage({
-          message: validatedMessage,
-          session_id: currentSession?.id,
-        });
+        const sendResult = await sendChatMessage(
+          {
+            message: validatedMessage,
+            session_id: currentSession?.id,
+          },
+          {
+            onSessionReady: (readyPayload) => {
+              setCurrentSession(readyPayload.session);
+              setMessages((previousMessages) =>
+                previousMessages.map((messageItem) =>
+                  messageItem.id === optimisticMessageId ? readyPayload.user_message : messageItem,
+                ),
+              );
+              onSessionUpdated?.(readyPayload.session);
+            },
+            onChunk: (deltaText) => {
+              if (!hasReceivedStreamChunk) {
+                hasReceivedStreamChunk = true;
+                setStreamingMessageId(temporaryAssistantMessageId);
+                const streamingAssistantMessage: ChatMessage = {
+                  id: temporaryAssistantMessageId,
+                  session_id: activeSessionId,
+                  sender: 'assistant',
+                  content: deltaText,
+                  is_emergency: false,
+                  sources: [],
+                  feedback: null,
+                  created_at: new Date().toISOString(),
+                };
+                setMessages((previousMessages) => [
+                  ...previousMessages,
+                  streamingAssistantMessage,
+                ]);
+                return;
+              }
+
+              setMessages((previousMessages) =>
+                previousMessages.map((messageItem) =>
+                  messageItem.id === temporaryAssistantMessageId
+                    ? { ...messageItem, content: `${messageItem.content}${deltaText}` }
+                    : messageItem,
+                ),
+              );
+            },
+          },
+        );
 
         setCurrentSession(sendResult.session);
-        setMessages((previousMessages) => [
-          ...previousMessages.filter((messageItem) => messageItem.id !== optimisticMessageId),
-          sendResult.user_message,
-          sendResult.assistant_message,
-        ]);
+        setMessages((previousMessages) => {
+          const withoutTemporaryMessages = previousMessages.filter(
+            (messageItem) =>
+              messageItem.id !== optimisticMessageId &&
+              messageItem.id !== temporaryAssistantMessageId &&
+              messageItem.id !== sendResult.user_message.id,
+          );
+          return [
+            ...withoutTemporaryMessages,
+            sendResult.user_message,
+            sendResult.assistant_message,
+          ];
+        });
 
         if (sendResult.assistant_message.is_emergency) {
           setIsEmergencyLocked(true);
@@ -203,7 +260,11 @@ export function useChatMessages({
         }
       } catch (caughtError: unknown) {
         setMessages((previousMessages) =>
-          previousMessages.filter((messageItem) => messageItem.id !== optimisticMessageId),
+          previousMessages.filter(
+            (messageItem) =>
+              messageItem.id !== optimisticMessageId &&
+              messageItem.id !== temporaryAssistantMessageId,
+          ),
         );
         setDraftMessage(validatedMessage);
 
@@ -221,7 +282,7 @@ export function useChatMessages({
             return;
           }
 
-          if (caughtError.statusCode === 404) {
+          if (caughtError.statusCode === 404 && currentSession !== null) {
             showErrorToast('Sesi konsultasi tidak ditemukan');
             void navigate('/chat', { replace: true });
             return;
@@ -233,6 +294,7 @@ export function useChatMessages({
 
         showErrorToast('Gagal mengirim pesan. Silakan coba lagi.');
       } finally {
+        setStreamingMessageId(null);
         setIsSubmitting(false);
       }
     },
@@ -290,6 +352,7 @@ export function useChatMessages({
     draftMessage,
     setDraftMessage,
     isSubmitting,
+    streamingMessageId,
     isHistoryReloaded,
     isEmergencyLocked,
     unlockEmergencyInput,

@@ -65,6 +65,7 @@ export function ChatPage(): ReactNode {
     draftMessage,
     setDraftMessage,
     isSubmitting,
+    streamingMessageId,
     isHistoryReloaded,
     isEmergencyLocked,
     unlockEmergencyInput,
@@ -232,6 +233,7 @@ export function ChatPage(): ReactNode {
             <MessageList
               messages={messages}
               isTyping={isSubmitting}
+              streamingMessageId={streamingMessageId}
               updatingFeedbackMessageId={updatingFeedbackMessageId}
               onSubmitFeedback={(targetMessageId, nextFeedback) => {
                 void updateFeedback(targetMessageId, nextFeedback);
