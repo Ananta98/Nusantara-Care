@@ -5,11 +5,13 @@ import helmet from 'helmet';
 import { errorHandler, notFoundHandler } from './middlewares/errorHandler.js';
 import { createApiRouter } from './routes/index.js';
 import type { AuthServiceDependencies } from './services/auth.service.js';
+import type { ChatServiceDependencies } from './services/chat.service.js';
 import type { SessionServiceDependencies } from './services/session.service.js';
 
 export interface CreateAppOptions {
   readonly corsOrigin: string;
   readonly authDependencies?: AuthServiceDependencies;
+  readonly chatDependencies?: ChatServiceDependencies;
   readonly sessionDependencies?: SessionServiceDependencies;
 }
 
@@ -31,6 +33,7 @@ export function createApp(options: CreateAppOptions): Express {
     '/api',
     createApiRouter({
       authDependencies: options.authDependencies,
+      chatDependencies: options.chatDependencies,
       sessionDependencies: options.sessionDependencies,
     }),
   );
