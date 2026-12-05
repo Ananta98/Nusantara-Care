@@ -61,6 +61,7 @@ export function ChatPage(): ReactNode {
     sendMessage,
     updateFeedback,
     reloadCurrentSession,
+    resetForNewChat,
   } = useChatMessages({
     rawSessionId: sessionId,
     initialPrompt,
@@ -99,7 +100,7 @@ export function ChatPage(): ReactNode {
   }, [showErrorToast]);
 
   const handleStartNewChat = (): void => {
-    setDraftMessage('');
+    resetForNewChat();
     void navigate('/chat');
   };
 

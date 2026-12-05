@@ -55,6 +55,7 @@ export interface UseChatMessagesResult {
   readonly sendMessage: (validatedMessage: string) => Promise<void>;
   readonly updateFeedback: (messageId: MessageId, nextFeedback: MessageFeedback) => Promise<void>;
   readonly reloadCurrentSession: () => Promise<void>;
+  readonly resetForNewChat: () => void;
 }
 
 export function useChatMessages({
@@ -200,6 +201,10 @@ export function useChatMessages({
                 ),
               );
               onSessionUpdated?.(readyPayload.session);
+              if (currentSession === null) {
+                lastCreatedSessionIdRef.current = readyPayload.session.id;
+                void navigate(`/chat/${readyPayload.session.id}`, { replace: true });
+              }
             },
             onChunk: (deltaText) => {
               if (!hasReceivedStreamChunk) {
@@ -345,6 +350,17 @@ export function useChatMessages({
     setIsEmergencyLocked(false);
   }, []);
 
+  const resetForNewChat = useCallback((): void => {
+    lastCreatedSessionIdRef.current = null;
+    setCurrentSession(null);
+    setMessages([]);
+    setDraftMessage('');
+    setIsHistoryReloaded(false);
+    setIsEmergencyLocked(false);
+    setStreamingMessageId(null);
+    setLoadState({ kind: 'idle' });
+  }, []);
+
   return {
     loadState,
     currentSession,
@@ -360,5 +376,6 @@ export function useChatMessages({
     sendMessage,
     updateFeedback,
     reloadCurrentSession,
+    resetForNewChat,
   };
 }

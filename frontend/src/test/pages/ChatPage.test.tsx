@@ -212,4 +212,32 @@ describe('ChatPage', () => {
     ).toBeInTheDocument();
     expect(screen.getByRole('textbox')).toHaveValue('Apakah aman minum air hangat saat demam?');
   });
+
+  it('mereset sesi dan pesan menjadi Obrolan Kesehatan Baru saat tombol Obrolan Baru diklik', async () => {
+    vi.spyOn(sessionApi, 'fetchSessionMessages').mockResolvedValueOnce({
+      session: MOCK_SESSION,
+      messages: [MOCK_USER_MESSAGE, MOCK_ASSISTANT_MESSAGE],
+    });
+
+    renderChatPage({
+      initialRoute: `/chat/${MOCK_SESSION.id}`,
+      disclaimerAcceptedAt: null,
+    });
+
+    expect(
+      await screen.findByText('Suhu badan saya 38°C sejak semalam. Langkah awal apa yang aman?'),
+    ).toBeInTheDocument();
+
+    const newChatButtons = screen.getAllByRole('button', { name: 'Obrolan Baru' });
+    fireEvent.click(newChatButtons[0]!);
+
+    await waitFor(() => {
+      expect(
+        screen.getAllByRole('heading', { name: 'Obrolan Kesehatan Baru' }).length,
+      ).toBeGreaterThan(0);
+    });
+    expect(
+      screen.queryByText('Suhu badan saya 38°C sejak semalam. Langkah awal apa yang aman?'),
+    ).not.toBeInTheDocument();
+  });
 });
