@@ -34,9 +34,17 @@ export function createGeminiLlmClient(): LlmClient {
       const aiClient = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
       const abortController = new AbortController();
 
-      const timeoutHandle = setTimeout(() => {
-        abortController.abort(createAbortError(LLM_TIMEOUT_MS));
-      }, LLM_TIMEOUT_MS);
+      let timeoutHandle: ReturnType<typeof setTimeout> | null = null;
+      const resetTimeout = (): void => {
+        if (timeoutHandle !== null) {
+          clearTimeout(timeoutHandle);
+        }
+        timeoutHandle = setTimeout(() => {
+          abortController.abort(createAbortError(LLM_TIMEOUT_MS));
+        }, LLM_TIMEOUT_MS);
+      };
+
+      resetTimeout();
 
       const formattedContents = params.history.slice(-MAX_CONTEXT_MESSAGES).map((turn) => ({
         role: turn.role,
@@ -50,12 +58,14 @@ export function createGeminiLlmClient(): LlmClient {
             contents: formattedContents,
             config: {
               systemInstruction: params.systemInstruction,
+              thinkingConfig: { thinkingBudget: 0 },
               abortSignal: abortController.signal,
             },
           });
 
           let accumulatedReply = '';
           for await (const streamChunk of responseStream) {
+            resetTimeout();
             const deltaText = streamChunk.text;
             if (typeof deltaText === 'string' && deltaText.length > 0) {
               accumulatedReply += deltaText;
@@ -76,6 +86,7 @@ export function createGeminiLlmClient(): LlmClient {
           contents: formattedContents,
           config: {
             systemInstruction: params.systemInstruction,
+            thinkingConfig: { thinkingBudget: 0 },
             abortSignal: abortController.signal,
           },
         });
@@ -110,7 +121,9 @@ export function createGeminiLlmClient(): LlmClient {
             : 'Terjadi kesalahan saat menghubungi layanan AI. Silakan coba lagi.',
         });
       } finally {
-        clearTimeout(timeoutHandle);
+        if (timeoutHandle !== null) {
+          clearTimeout(timeoutHandle);
+        }
       }
     },
   };
