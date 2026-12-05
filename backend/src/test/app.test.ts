@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
-import { createApp } from './app.js';
+import { createApp } from '../app.js';
 
 describe('Express App Shell', () => {
   const app = createApp({ corsOrigin: 'http://localhost:5173' });

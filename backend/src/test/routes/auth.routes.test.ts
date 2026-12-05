@@ -1,10 +1,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import request from 'supertest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createApp } from '../app.js';
-import { resetCachedEnvForTests } from '../config/env.js';
-import type { AuthServiceDependencies } from '../services/auth.service.js';
-import { ACCESS_TOKEN_COOKIE_NAME, REFRESH_TOKEN_COOKIE_NAME } from '../utils/cookies.js';
+import { createApp } from '../../app.js';
+import { resetCachedEnvForTests } from '../../config/env.js';
+import type { AuthServiceDependencies } from '../../services/auth.service.js';
+import { ACCESS_TOKEN_COOKIE_NAME, REFRESH_TOKEN_COOKIE_NAME } from '../../utils/cookies.js';
 
 const MOCK_USER_ID = '11111111-2222-4333-8444-555555555555';
 

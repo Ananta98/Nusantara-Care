@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseEnv } from './env.js';
+import { parseEnv } from '../../config/env.js';
 
 describe('parseEnv', () => {
   it('mem-parse konfigurasi valid dan menerapkan nilai default', () => {

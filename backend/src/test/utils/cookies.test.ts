@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildAuthCookieOptions } from './cookies.js';
+import { buildAuthCookieOptions } from '../../utils/cookies.js';
 
 describe('buildAuthCookieOptions', () => {
   it('selalu mengaktifkan httpOnly dan path root', () => {

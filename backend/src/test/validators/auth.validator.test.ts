@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { loginBodySchema, registerBodySchema } from './auth.validator.js';
+import { loginBodySchema, registerBodySchema } from '../../validators/auth.validator.js';
 
 describe('auth.validator', () => {
   describe('registerBodySchema', () => {
