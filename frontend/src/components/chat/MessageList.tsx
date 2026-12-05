@@ -1,4 +1,6 @@
+import { Plus } from 'lucide-react';
 import { useEffect, useRef, type ReactNode } from 'react';
+import ReactMarkdown, { type Components } from 'react-markdown';
 import type { ChatMessage, MessageFeedback, MessageId } from '../../types/chat.types';
 import { formatClockTime } from '../../utils/dateFormat';
 import { EmergencyAlertCard } from './EmergencyAlertCard';
@@ -14,54 +16,58 @@ export interface MessageListProps {
   readonly onSubmitFeedback: (messageId: MessageId, nextFeedback: MessageFeedback) => void;
 }
 
-function renderSafeMessageContent(rawContent: string): ReactNode {
-  const rawLines = rawContent.split('\n');
-  const renderedBlocks: ReactNode[] = [];
-  let pendingBulletItems: string[] = [];
-
-  const flushBulletItems = (keySuffix: number): void => {
-    if (pendingBulletItems.length === 0) {
-      return;
-    }
-
-    const itemsToRender = [...pendingBulletItems];
-    pendingBulletItems = [];
-    renderedBlocks.push(
-      <ul key={`list-${keySuffix}`} className="m-0 flex flex-col gap-2 pl-6">
-        {itemsToRender.map((bulletText, bulletIndex) => (
-          <li key={bulletIndex} className="text-body text-ink">
-            {bulletText}
-          </li>
-        ))}
-      </ul>,
-    );
-  };
-
-  rawLines.forEach((rawLine, lineIndex) => {
-    const trimmedLine = rawLine.trim();
-    if (trimmedLine.length === 0) {
-      flushBulletItems(lineIndex);
-      return;
-    }
-
-    const bulletMatch = /^[-*•]\s+(.*)$/.exec(trimmedLine);
-    if (bulletMatch !== null) {
-      pendingBulletItems.push(bulletMatch[1] ?? '');
-      return;
-    }
-
-    flushBulletItems(lineIndex);
-    renderedBlocks.push(
-      <p key={`p-${lineIndex}`} className="m-0 whitespace-pre-wrap text-body text-ink">
-        {trimmedLine}
-      </p>,
-    );
-  });
-
-  flushBulletItems(rawLines.length);
-
-  return <div className="flex flex-col gap-2">{renderedBlocks}</div>;
+function isSafeExternalUrl(rawHref: string | undefined): rawHref is string {
+  if (rawHref === undefined) {
+    return false;
+  }
+  const trimmedHref = rawHref.trim().toLowerCase();
+  return trimmedHref.startsWith('https://') || trimmedHref.startsWith('http://');
 }
+
+const SAFE_MARKDOWN_COMPONENTS: Components = {
+  p: ({ children }) => (
+    <p className="m-0 whitespace-pre-wrap break-words text-body leading-relaxed text-ink">
+      {children}
+    </p>
+  ),
+  strong: ({ children }) => <strong className="font-semibold text-ink">{children}</strong>,
+  em: ({ children }) => <em className="italic text-ink">{children}</em>,
+  ul: ({ children }) => <ul className="m-0 flex list-disc flex-col gap-2 pl-6">{children}</ul>,
+  ol: ({ children }) => <ol className="m-0 flex list-decimal flex-col gap-2 pl-6">{children}</ol>,
+  li: ({ children }) => (
+    <li className="break-words text-body leading-relaxed text-ink">{children}</li>
+  ),
+  h1: ({ children }) => <p className="m-0 text-body font-bold text-ink">{children}</p>,
+  h2: ({ children }) => <p className="m-0 text-body font-bold text-ink">{children}</p>,
+  h3: ({ children }) => <p className="m-0 text-body font-semibold text-ink">{children}</p>,
+  h4: ({ children }) => <p className="m-0 text-body font-semibold text-ink">{children}</p>,
+  blockquote: ({ children }) => (
+    <blockquote className="m-0 rounded-nc border-l-4 border-primary bg-sand/60 px-4 py-2 text-body text-ink">
+      {children}
+    </blockquote>
+  ),
+  code: ({ children }) => (
+    <code className="rounded-nc bg-sand px-2 py-0.5 font-mono text-meta text-ink">
+      {children}
+    </code>
+  ),
+  hr: () => <hr className="my-2 border-t border-rule" />,
+  a: ({ href, children }) => {
+    if (!isSafeExternalUrl(href)) {
+      return <span>{children}</span>;
+    }
+    return (
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="font-medium text-primary underline underline-offset-4 hover:text-primary-hover"
+      >
+        {children}
+      </a>
+    );
+  },
+};
 
 export function MessageList({
   messages,
@@ -88,10 +94,16 @@ export function MessageList({
         if (chatMessage.sender === 'user') {
           return (
             <div key={chatMessage.id} className="flex flex-col items-end gap-2">
-              <div className="max-w-[85%] rounded-nc bg-shell px-4 py-4 text-body text-shell-ink sm:max-w-[75%]">
-                <p className="m-0 whitespace-pre-wrap">{chatMessage.content}</p>
+              <div className="max-w-[85%] rounded-nc bg-shell px-4 py-4 text-body leading-relaxed text-shell-ink shadow-sm sm:max-w-[75%]">
+                <p className="m-0 whitespace-pre-wrap break-words">{chatMessage.content}</p>
               </div>
-              <span className="font-mono text-meta text-ink-muted">{formattedTime}</span>
+              <div className="flex items-center gap-2 px-1">
+                <span className="text-meta font-medium text-ink-muted">Anda</span>
+                <span aria-hidden="true" className="text-meta text-ink-muted">
+                  ·
+                </span>
+                <span className="font-mono text-meta text-ink-muted">{formattedTime}</span>
+              </div>
             </div>
           );
         }
@@ -100,25 +112,53 @@ export function MessageList({
           return (
             <div key={chatMessage.id} className="flex max-w-full flex-col gap-2 sm:max-w-[85%]">
               <EmergencyAlertCard content={chatMessage.content} />
-              <span className="font-mono text-meta text-ink-muted">{formattedTime}</span>
+              <span className="px-1 font-mono text-meta text-ink-muted">{formattedTime}</span>
             </div>
           );
         }
 
-        const isStreamingMessage = streamingMessageId !== null && chatMessage.id === streamingMessageId;
+        const isStreamingMessage =
+          streamingMessageId !== null && chatMessage.id === streamingMessageId;
 
         return (
           <article
             key={chatMessage.id}
-            className="flex max-w-full flex-col gap-4 rounded-nc border border-rule bg-sheet p-4 sm:max-w-[85%] lg:p-6"
+            className="flex max-w-full flex-col gap-4 rounded-nc border border-rule bg-sheet p-4 shadow-sm sm:max-w-[88%] lg:p-6"
           >
-            {renderSafeMessageContent(chatMessage.content)}
+            <div className="flex items-center justify-between gap-2 border-b border-rule pb-2">
+              <div className="flex items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-nc bg-primary-tint text-primary-ink"
+                >
+                  <Plus className="h-4 w-4 stroke-[2.5]" />
+                </span>
+                <span className="text-meta font-semibold text-primary-ink">Nusantara Care</span>
+              </div>
 
-            {isStreamingMessage ? (
-              <p className="m-0 text-meta text-ink-muted" aria-live="polite">
-                Menulis jawaban…
-              </p>
-            ) : (
+              {isStreamingMessage ? (
+                <span
+                  className="inline-flex items-center gap-2 rounded-nc bg-primary-tint px-2 py-0.5 text-meta font-medium text-primary-ink"
+                  aria-live="polite"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="h-2 w-2 animate-pulse rounded-full bg-primary"
+                  />
+                  <span>Menulis…</span>
+                </span>
+              ) : (
+                <span className="font-mono text-meta text-ink-muted">{formattedTime}</span>
+              )}
+            </div>
+
+            <div className="flex flex-col gap-4">
+              <ReactMarkdown components={SAFE_MARKDOWN_COMPONENTS}>
+                {chatMessage.content}
+              </ReactMarkdown>
+            </div>
+
+            {!isStreamingMessage && (
               <>
                 <SourceCitationList sources={chatMessage.sources} />
 
@@ -129,7 +169,9 @@ export function MessageList({
                         Terima kasih atas masukan Anda.
                       </p>
                     )}
-                    <span className="font-mono text-meta text-ink-muted">{formattedTime}</span>
+                    <span className="text-meta text-ink-muted">
+                      Apakah informasi ini membantu?
+                    </span>
                   </div>
 
                   <FeedbackButtons
