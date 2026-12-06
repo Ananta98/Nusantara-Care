@@ -1,7 +1,6 @@
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express, { type Express } from 'express';
-import { default as helmet } from 'helmet';
 import { errorHandler, notFoundHandler } from './middlewares/errorHandler.js';
 import { createApiRouter } from './routes/index.js';
 import type { AuthServiceDependencies } from './services/auth.service.js';
@@ -32,7 +31,13 @@ export function createApp(options: CreateAppOptions): Express {
   const app = express();
 
   app.set('trust proxy', 1);
-  app.use(helmet());
+  app.disable('x-powered-by');
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    next();
+  });
   app.use(
     cors({
       origin: resolveCorsOrigin(options.corsOrigin),
