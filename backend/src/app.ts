@@ -1,7 +1,7 @@
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express, { type Express } from 'express';
-import helmet from 'helmet';
+import { default as helmet } from 'helmet';
 import { errorHandler, notFoundHandler } from './middlewares/errorHandler.js';
 import { createApiRouter } from './routes/index.js';
 import type { AuthServiceDependencies } from './services/auth.service.js';
